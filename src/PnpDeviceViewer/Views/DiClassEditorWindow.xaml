@@ -1,0 +1,37 @@
+﻿<Window x:Class="Anp.PnpDeviceViewer.Views.DiClassEditorWindow"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+            xmlns:viewModels="clr-namespace:Anp.PnpDeviceViewer.ViewModels"
+            mc:Ignorable="d"
+            d:DataContext="{d:DesignInstance Type=viewModels:DiClassEditorViewModel, IsDesignTimeCreatable=True}"
+            Title="{Binding Title}" Height="450" Width="600"
+            WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="MinHeight" Value="24"/>
+            <Setter Property="Padding" Value="5,0"/>
+        </Style>
+    </Window.Resources>
+    
+    <DockPanel Margin="10">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Add New" Command="{Binding AddDiClassCommand}" ToolTip="Creates a placeholder in the list, edit it in-place."/>
+            <Button Content="Remove Selected" Command="{Binding RemoveDiClassCommand}" Margin="20,0" ToolTip="Removes selected entry."/>
+            <Button Content="Close" IsDefault="True" IsCancel="True" MinWidth="75" Margin="20,0,0,0"/>
+        </StackPanel>
+
+        <DataGrid ItemsSource="{Binding DeviceInterfaceClasses}" SelectedItem="{Binding SelectedDeviceInterfaceClass}"
+                  AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                  HeadersVisibility="Column" GridLinesVisibility="All" 
+                  VerticalGridLinesBrush="LightGray" HorizontalGridLinesBrush="LightGray">
+            <DataGrid.Columns>
+                <DataGridCheckBoxColumn Header="Enabled" Binding="{Binding IsEnabled, UpdateSourceTrigger=PropertyChanged}" Width="Auto"/>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="2*"/>
+                <DataGridTextColumn Header="GUID" Binding="{Binding Guid, UpdateSourceTrigger=PropertyChanged}" Width="3*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

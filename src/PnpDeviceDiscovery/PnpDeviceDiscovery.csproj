@@ -1,0 +1,67 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- <TargetFramework>net48</TargetFramework> -->
+    <TargetFrameworks>net48;netstandard2.0;net8.0-windows8.0</TargetFrameworks>
+    <SupportedOSPlatformVersion>8.0</SupportedOSPlatformVersion>
+
+    <MajorVersion>1</MajorVersion>
+    <MinorVersion>0</MinorVersion>
+    <PatchVersion>0</PatchVersion>
+    <!-- i.e. -beta.1 or empty -->
+    <PreReleaseSuffix></PreReleaseSuffix>
+
+    <!-- NuGet & informational version (SemVer) -->
+    <Version>$(MajorVersion).$(MinorVersion).$(PatchVersion)$(PreReleaseSuffix)</Version>
+    <!-- Binary compatibility version: keep stable for whole major -->
+    <AssemblyVersion>$(MajorVersion).0.0.0</AssemblyVersion>
+    <!-- File / diagnostic version (Windows “File version”) -->
+    <FileVersion>$(MajorVersion).$(MinorVersion).$(PatchVersion).0</FileVersion>
+
+    <RootNamespace>Anp.PnpDeviceDiscovery</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="pnp128.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+  </ItemGroup>
+  <PropertyGroup>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <PackageId>Anp.$(AssemblyName)</PackageId>
+    <Description>Plug and Play device discovery and monitoring library</Description>
+    <PackageTags>windows;pnp;plug-and-play;device-enumeration;device-watcher;device-notifications;device-arrival;device-removal;device-interface;cfgmgr32;devpkey;device-properties;usb;vid-pid;serial-port;com-port;hardware-discovery;hotplug;interop;win32;CDC</PackageTags>
+    <PackageReleaseNotes>Initial release</PackageReleaseNotes>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Authors>Andrew Pono</Authors>
+    <Company />
+    <Title>Plug and Play device discovery</Title>
+    <PackageIcon>pnp128.png</PackageIcon>
+    <Copyright>2025 Andrew Pono</Copyright>
+    <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+    <EnableNETAnalyzers>True</EnableNETAnalyzers>
+    <RepositoryUrl>https://github.com/andrewpono/PnpDeviceToolkit</RepositoryUrl>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net48|AnyCPU'">
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|netstandard2.0|AnyCPU'">
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net8.0-windows8.0|AnyCPU'">
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net48|AnyCPU'">
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|netstandard2.0|AnyCPU'">
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net8.0-windows8.0|AnyCPU'">
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+</Project>
