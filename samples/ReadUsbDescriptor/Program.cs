@@ -11,7 +11,7 @@ class Program
         uint portIndex = 3; // 1-based port number on that hub
 
         // Read full tree (device + configurations + strings, default langId = 0x0409 English)
-        UsbDescriptorSet set = UsbDescriptorReader.GetDescriptors(
+        UsbDescriptorSet set = UsbDescriptorReader.GetDescriptorSet(
             parentNodeId, portIndex, ReadOptions.All /*, langId: 0x0409*/);
 
         Console.WriteLine(set);

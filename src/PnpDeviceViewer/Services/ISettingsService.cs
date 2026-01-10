@@ -5,7 +5,7 @@
         /// <summary>
         /// Loads settings (returns defaults if missing/corrupt).
         /// </summary>
-        /// returns>The loaded settings.</returns>
+        /// <returns>The loaded settings.</returns>
         AppSettings Load();
 
         /// <summary>

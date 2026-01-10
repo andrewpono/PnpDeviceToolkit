@@ -5,7 +5,7 @@ Reads USB descriptors on Windows—**Device**, **Configuration**, **Interface**,
 ## Features
 
 - Strongly‑typed descriptors: `DeviceDescriptor`, `ConfigurationDescriptor`, `InterfaceDescriptor`, `EndpointDescriptor`, `StringDescriptor`, plus `RawDescriptor` for unknown blocks. All implement meaningful `ToString()` for inspection.
-- One‑call read: `UsbDescriptorReader.GetDescriptors(...)` returns a hierarchical `UsbDescriptorSet` (device → configurations → interfaces → endpoints).
+- One‑call read: `UsbDescriptorReader.GetDescriptorSet(...)` returns a hierarchical `UsbDescriptorSet` (device → configurations → interfaces → endpoints).
 - Selectively include configurations and/or string descriptors with `ReadOptions`.
 - Windows‑only; uses `CreateFile`/`DeviceIoControl` and the USB hub IOCTL.
 - Synchronous I/O; no additional native dependencies.
@@ -28,7 +28,7 @@ class Program
         uint portIndex = 3;                                     // 1-based port number on that hub
 
         // Read full tree (device + configurations + strings, default langId = 0x0409 English)
-        UsbDescriptorSet set = UsbDescriptorReader.GetDescriptors(
+        UsbDescriptorSet set = UsbDescriptorReader.GetDescriptorSet(
             parentNodeId, portIndex, ReadOptions.All /*, langId: 0x0409*/);
 
         Console.WriteLine(set);
@@ -58,7 +58,7 @@ using System.Linq;
 using Anp.UsbDeviceDescriptors;
 
 ushort lang = UsbDescriptorReader.GetSupportedLanguageIds(parentNodeId, portIndex).FirstOrDefault(); // 0 if none
-var set = UsbDescriptorReader.GetDescriptors(parentNodeId, portIndex, ReadOptions.All, lang);
+var set = UsbDescriptorReader.GetDescriptorSet(parentNodeId, portIndex, ReadOptions.All, lang);
 ```
 
 ## Inputs: Parent ID and Port index
@@ -73,7 +73,7 @@ Parent info is exposed by the Pnp Device Discovery [library](../PnpDeviceDiscove
 
 ### Entry points
 
-- `UsbDescriptorReader.GetDescriptors(string parentNodeId, uint portIndex, ReadOptions options = ReadOptions.All, ushort langId = 0x0409)`  
+- `UsbDescriptorReader.GetDescriptorSet(string parentNodeId, uint portIndex, ReadOptions options = ReadOptions.All, ushort langId = 0x0409)`  
 - `UsbDescriptorReader.GetSupportedLanguageIds(string parentNodeId, uint portIndex)`  
 - `UsbDescriptorReader.GetStringDescriptor(string parentNodeId, uint portIndex, byte stringIndex, ushort langId = 0x0409)`
 
