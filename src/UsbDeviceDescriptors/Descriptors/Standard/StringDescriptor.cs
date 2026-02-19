@@ -38,6 +38,37 @@ namespace Anp.UsbDeviceDescriptors
         //////////////////////////////////////////////////////////////////
 
         /// <summary>
+        /// Returns true if the device-reported <see cref="Length"/> does not match
+        /// the actual byte length of <see cref="String"/> as encoded in UTF-16 plus the 2-byte header.
+        /// A mismatch indicates the device firmware reported an incorrect <c>bLength</c> value.
+        /// </summary>
+        public bool HasLengthMismatch
+        {
+            get
+            {
+                // bLength must equal: 2 (header) + number of UTF-16 bytes in the string.
+                // String is null when the buffer contained no string data.
+                int expectedLength = DescriptorConstants.HeaderLength + (String?.Length ?? 0) * sizeof(char);
+                return Length != expectedLength;
+            }
+        }
+
+        /// <summary>
+        /// A human-readable note describing the anomaly when <see cref="HasLengthMismatch"/> is true;
+        /// null when the descriptor is well-formed.
+        /// </summary>
+        public string DiagnosticNote
+        {
+            get
+            {
+                if (!HasLengthMismatch)
+                    return null;
+                int expectedLength = DescriptorConstants.HeaderLength + (String?.Length ?? 0) * sizeof(char);
+                return $"bLength={Length} does not match actual encoded length={expectedLength}";
+            }
+        }
+
+        /// <summary>
         /// Returns a string that represents the current object.
         /// </summary>
         /// <returns>A string that represents the current object.</returns>
@@ -59,6 +90,8 @@ namespace Anp.UsbDeviceDescriptors
             yield return new KeyValuePair<string, string>(nameof(Length), Length.ToString());
             yield return new KeyValuePair<string, string>(nameof(DescriptorType), DescriptorType.ToString());
             yield return new KeyValuePair<string, string>(nameof(String), String);
+            if (HasLengthMismatch)
+                yield return new KeyValuePair<string, string>(nameof(DiagnosticNote), DiagnosticNote);
         }
     }
 }

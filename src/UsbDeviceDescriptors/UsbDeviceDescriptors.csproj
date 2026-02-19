@@ -1,11 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- <TargetFramework>net48</TargetFramework> -->
     <TargetFrameworks>net48;netstandard2.0;net8.0-windows</TargetFrameworks>
 
     <MajorVersion>1</MajorVersion>
     <MinorVersion>0</MinorVersion>
-    <PatchVersion>0</PatchVersion>
+    <PatchVersion>1</PatchVersion>
     <!-- i.e. -beta.1 or empty -->
     <PreReleaseSuffix></PreReleaseSuffix>
 
@@ -13,8 +12,10 @@
     <Version>$(MajorVersion).$(MinorVersion).$(PatchVersion)$(PreReleaseSuffix)</Version>
     <!-- Binary compatibility version: keep stable for whole major -->
     <AssemblyVersion>$(MajorVersion).0.0.0</AssemblyVersion>
-    <!-- File / diagnostic version (Windows “File version”) -->
+    <!-- File / diagnostic version (Windows "File version") -->
     <FileVersion>$(MajorVersion).$(MinorVersion).$(PatchVersion).0</FileVersion>
+    <!-- Keep InformationalVersion equal to the SemVer; suppress the appended +<commit-hash> suffix -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 
     <RootNamespace>Anp.UsbDeviceDescriptors</RootNamespace> 
   </PropertyGroup>
@@ -34,7 +35,12 @@
     <PackageId>Anp.$(AssemblyName)</PackageId>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReleaseNotes>Initial release</PackageReleaseNotes>
+    <PackageReleaseNotes>
+      - Tolerant string descriptor parsing: firmware bLength mismatches no longer discard the string; parsing continues using the hub-returned buffer length as the authoritative bound.
+      - New StringDescriptor.HasLengthMismatch and DiagnosticNote properties expose bLength anomalies to callers.
+      - New UsbDiag / UsbError diagnostics channel: soft errors (unreachable strings, bLength mismatches, I/O warnings) are raised as events rather than thrown, so the rest of the descriptor set continues loading.
+      - GetStringDescriptor now delegates to a shared ReadStringDescriptorCore, consistent with GetStringOrNull tolerant behaviour.
+    </PackageReleaseNotes>
     <Title>USB device descriptors reader</Title>
     <Description>USB device descriptors reader library</Description>
     <Copyright>2025 Andrew Pono</Copyright>

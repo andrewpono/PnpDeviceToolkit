@@ -7,6 +7,8 @@ Reads USB descriptors on Windows—**Device**, **Configuration**, **Interface**,
 - Strongly‑typed descriptors: `DeviceDescriptor`, `ConfigurationDescriptor`, `InterfaceDescriptor`, `EndpointDescriptor`, `StringDescriptor`, plus `RawDescriptor` for unknown blocks. All implement meaningful `ToString()` for inspection.
 - One‑call read: `UsbDescriptorReader.GetDescriptorSet(...)` returns a hierarchical `UsbDescriptorSet` (device → configurations → interfaces → endpoints).
 - Selectively include configurations and/or string descriptors with `ReadOptions`.
+- Tolerant string descriptor parsing: a non-fatal `bLength` mismatch in firmware is logged via `UsbDiag.Error` and parsing continues. `StringDescriptor.HasLengthMismatch` and `DiagnosticNote` expose the anomaly to callers.
+- Optional diagnostics channel: subscribe to `UsbDiag.Error` to receive soft errors (e.g. unreachable string descriptors, length mismatches) without catching exceptions.
 - Windows‑only; uses `CreateFile`/`DeviceIoControl` and the USB hub IOCTL.
 - Synchronous I/O; no additional native dependencies.
 
@@ -34,7 +36,7 @@ class Program
         Console.WriteLine(set);
 
         Console.WriteLine($"VID:PID = 0x{set.DeviceDescriptor.IdVendor:X4}:0x{set.DeviceDescriptor.IdProduct:X4}");
-        Console.WriteLine($"Product: {set.DeviceDescriptor.ProductName}");
+        Console.WriteLine($"Product: {set.ProductString}");
 
         foreach (var ep in set.EndpointDescriptors)
         {
@@ -49,7 +51,7 @@ class Program
 Some devices localize their strings.
 
 - `UsbDescriptorReader.GetSupportedLanguageIds(parentNodeId, portIndex)` — returns supported LANGIDs (lazy enumerable). Devices with no strings often return an empty set. Strings may be unavailable in low‑power states.
-- `UsbDescriptorReader.GetStringDescriptor(parentNodeId, portIndex, stringIndex, langId)` — reads a specific string descriptor. Index `0` is reserved for the LANGID table.
+- `UsbDescriptorReader.GetStringDescriptor(parentNodeId, portIndex, stringIndex, langId)` — reads a specific string descriptor. Index `0` is reserved for the LANGID table. On firmware that reports an incorrect `bLength`, parsing continues and `StringDescriptor.HasLengthMismatch` is set; the anomaly is also raised via `UsbDiag.Error`.
 
 **Auto‑select the first available language:**
 
@@ -73,9 +75,9 @@ Parent info is exposed by the Pnp Device Discovery [library](../PnpDeviceDiscove
 
 ### Entry points
 
-- `UsbDescriptorReader.GetDescriptorSet(string parentNodeId, uint portIndex, ReadOptions options = ReadOptions.All, ushort langId = 0x0409)`  
-- `UsbDescriptorReader.GetSupportedLanguageIds(string parentNodeId, uint portIndex)`  
-- `UsbDescriptorReader.GetStringDescriptor(string parentNodeId, uint portIndex, byte stringIndex, ushort langId = 0x0409)`
+- `UsbDescriptorReader.GetDescriptorSet(string parentNodeId, uint portIndex, ReadOptions options = ReadOptions.All, ushort langId = 0x0409)`
+- `UsbDescriptorReader.GetSupportedLanguageIds(string parentNodeId, uint portIndex)`
+- `UsbDescriptorReader.GetStringDescriptor(string parentNodeId, uint portIndex, byte stringIndex, ushort langId = 0x0409)` — returns a `StringDescriptor`; check `HasLengthMismatch` / `DiagnosticNote` for non-fatal firmware anomalies
 
 ### Options
 
@@ -89,6 +91,33 @@ public enum ReadOptions
     All = Configurations | Strings
 }
 ```
+
+## Diagnostics
+
+The library surfaces soft errors (unreachable string descriptors, `bLength` mismatches, I/O warnings during descriptor set reads) through a static event rather than exceptions, so the rest of the descriptor set can still be populated.
+
+```csharp
+using Anp.UsbDeviceDescriptors.Diagnostics;
+
+// Subscribe before reading
+UsbDiag.Error += (_, e) => Console.WriteLine($"[{e.Timestamp}] {e.Source}: {e.Message}");
+
+var set = UsbDescriptorReader.GetDescriptorSet(parentNodeId, portIndex);
+```
+
+**`UsbError` properties:** `Timestamp`, `Source` (class.method), `Message`, `Exception` (may be null).
+
+Each subscriber is isolated — a faulting handler does not prevent other subscribers from receiving the event.
+
+**`StringDescriptor` anomaly properties:**
+
+```csharp
+var sd = UsbDescriptorReader.GetStringDescriptor(parentNodeId, portIndex, index: 1);
+if (sd.HasLengthMismatch)
+    Console.WriteLine(sd.DiagnosticNote); // "bLength=18 does not match actual encoded length=16"
+```
+
+`HasLengthMismatch` returns `true` when the device-reported `bLength` differs from the actual UTF‑16 encoded byte count. `DiagnosticNote` provides a human-readable explanation; it is `null` when the descriptor is well-formed.
 
 ## Build & support
 

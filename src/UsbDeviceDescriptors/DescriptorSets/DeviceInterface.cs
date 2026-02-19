@@ -46,12 +46,7 @@ namespace Anp.UsbDeviceDescriptors
         internal void AddEndpointDescriptor(EndpointDescriptor epDescriptor) => endpointDescriptors.Add(epDescriptor);
         internal void AddRawDescriptor(RawDescriptor rawDescriptor) => rawDescriptors.Add(rawDescriptor);
 
-        /// <summary>
-        /// Returns an enumerable collection of name/value pairs representing the non-null properties of the object.
-        /// </summary>
-        /// <returns>An enumerable collection of key/value pairs, where each key is the property name and each value is the
-        /// string representation of the property's value. The collection is empty if there are no non-null properties.</returns>
-        public IEnumerable<KeyValuePair<string, string>> GetNameValuePairs()
+        IEnumerable<KeyValuePair<string, string>> INameValueProvider.GetNameValuePairs()
         {
             if (InterfaceString != null) // empty string is legal.
                 yield return new KeyValuePair<string, string>(nameof(InterfaceString), $"\"{InterfaceString}\"");

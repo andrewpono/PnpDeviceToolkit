@@ -1,4 +1,5 @@
-﻿using Anp.UsbDeviceDescriptors.DeviceIo;
+﻿using Anp.UsbDeviceDescriptors.Diagnostics;
+using Anp.UsbDeviceDescriptors.DeviceIo;
 using Anp.UsbDeviceDescriptors.Parsing;
 using System;
 using System.Collections.Generic;
@@ -24,7 +25,11 @@ namespace Anp.UsbDeviceDescriptors
         /// <param name="portIndex">1-based port index (bus address) of the USB device on the parent bus.</param>
         /// <param name="stringIndex">Index of the string to get, specified in the Ixxx descriptor parameter</param>
         /// <param name="langId">Language ID to use, default is English.</param>
-        /// <returns>String descriptor struct</returns>
+        /// <returns>
+        /// The parsed <see cref="StringDescriptor"/>. Check <see cref="StringDescriptor.HasLengthMismatch"/>
+        /// and <see cref="StringDescriptor.DiagnosticNote"/> if the firmware may report an incorrect
+        /// <c>bLength</c> value; a mismatch is also logged via <see cref="UsbDiag.Error"/>.
+        /// </returns>
         /// <remarks>String descriptors may not be available if the device is in low power state (not D0).</remarks>
         /// <exception cref="ArgumentException">Thrown if the <paramref name="parentNodeId"/> is empty or invalid.</exception>
         /// <exception cref="Win32Exception">Win32 error when the device cannot be opened.</exception>
@@ -43,12 +48,7 @@ namespace Anp.UsbDeviceDescriptors
                 throw new ArgumentOutOfRangeException(nameof(stringIndex), "Index must be a non-zero byte.");
 
             using (var io = UsbDeviceIo.Open(parentNodeId))
-            {
-                return GetDescriptor<StringDescriptor>(
-                    io, portIndex,
-                    UsbDescriptorType.String,
-                    stringIndex, langId);
-            }
+                return ReadStringDescriptorCore(io, portIndex, stringIndex, langId);
         }
 
         /// <summary>
@@ -239,8 +239,10 @@ namespace Anp.UsbDeviceDescriptors
             return configurations;
         }
 
-        // Reads a single USB descriptor of type T from the device.
-        // Do not use this method for configuration descriptor blob.
+        // Reads a single strongly-typed USB descriptor of type T from the device.
+        // Not suitable for configuration descriptor blobs (length unknown upfront)
+        // and not used for string descriptors (handled by ReadStringDescriptorCore / GetStringOrNull
+        // which allow graceful handling of non-fatal bLength mismatches).
         private static T GetDescriptor<T>(
             IUsbDeviceIo io,
             uint portIndex,
@@ -282,7 +284,10 @@ namespace Anp.UsbDeviceDescriptors
             return DescriptorParser.MarshalFromBytes<T>(buffer);
         }
 
-        // gets string descriptor based on its index.
+        // Reads the string at the given index and returns its text, or null on any failure.
+        // Index 0 (language ID descriptor) is treated as "no string" and always returns null.
+        // All errors are logged via UsbDiag.Error and swallowed so callers
+        // (GetDescriptorSet, GetConfigurations) can continue populating the rest of the descriptor set.
         private static string GetStringOrNull(
             IUsbDeviceIo io,
             uint portIndex,
@@ -298,22 +303,53 @@ namespace Anp.UsbDeviceDescriptors
 
             try
             {
-                StringDescriptor descr = GetDescriptor<StringDescriptor>(
-                    io,
-                    portIndex,
-                    UsbDescriptorType.String,
-                    index,
-                    langId);
-                return descr.String;
+                return ReadStringDescriptorCore(io, portIndex, index, langId).String;
             }
-            catch (Win32Exception)
+            catch (Win32Exception ex)
             {
+                UsbDiag.ReportError($"String descriptor index {index} I/O error.", ex);
                 return null;
             }
-            catch (InvalidOperationException)
+            catch (Exception ex)
             {
+                UsbDiag.ReportError($"String descriptor index {index} read failed.", ex);
                 return null;
             }
+        }
+
+        // Shared core used by both GetStringDescriptor (public, throws on error) and
+        // GetStringOrNull (internal, swallows errors). Validates header fields and marshals
+        // the buffer into a StringDescriptor. On a bLength mismatch the mismatch is logged
+        // via UsbDiag.Error and parsing continues using buffer.Length as the authoritative bound,
+        // because bLength is device-supplied and untrusted. Hard failures (no data, wrong type)
+        // are always thrown.
+        private static StringDescriptor ReadStringDescriptorCore(
+            IUsbDeviceIo io,
+            uint portIndex,
+            byte index,
+            ushort langId)
+        {
+            byte[] buffer = DescriptorDataReader.GetDescriptorData(
+                io, portIndex, UsbDescriptorType.String, index, langId);
+
+            if (buffer?.Length < DescriptorConstants.HeaderLength)
+                throw new InvalidOperationException(
+                    $"The hub returned no usable data for string descriptor index {index}.");
+
+            byte reportedLength = buffer[DescriptorConstants.LengthFieldOffset];
+            if (reportedLength != buffer.Length)
+                UsbDiag.ReportError(
+                    $"String descriptor index {index} length mismatch: " +
+                    $"bLength={reportedLength}, returned={buffer.Length}. " +
+                    $"Attempting partial read.");
+
+            if (buffer[DescriptorConstants.TypeFieldOffset] != (byte)UsbDescriptorType.String)
+                throw new InvalidOperationException(
+                    $"Unexpected descriptor type for string index {index}: " +
+                    $"expected 0x{(byte)UsbDescriptorType.String:X2}, " +
+                    $"got 0x{buffer[DescriptorConstants.TypeFieldOffset]:X2}.");
+
+            return DescriptorParser.MarshalFromBytes<StringDescriptor>(buffer);
         }
 
         // gets supported language IDs based on string descriptor index 0. Takes an open I/O object.
@@ -341,7 +377,6 @@ namespace Anp.UsbDeviceDescriptors
                     || data.Length < DescriptorConstants.HeaderLength
                     || data[DescriptorConstants.LengthFieldOffset] != data.Length
                     || data[DescriptorConstants.TypeFieldOffset] != (byte)UsbDescriptorType.String)
-                    //throw new InvalidOperationException("Failed to get Language IDs, invalid data.");
                     throw new InvalidOperationException("Failed to get Language IDs, invalid descriptor data: " +
                         $"length={data?.Length ?? 0}; " +
                         $"type={(data != null && data.Length > 1 ? data[DescriptorConstants.TypeFieldOffset].ToString("X2") : "N/A")}.");

@@ -45,12 +45,7 @@ namespace Anp.UsbDeviceDescriptors
         internal void AddInterface(DeviceInterface iface) => interfaces.Add(iface);
         internal void AddRawDescriptor(RawDescriptor rawDescriptor) => rawDescriptors.Add(rawDescriptor);
 
-        /// <summary>
-        /// Returns an enumerable collection of name/value pairs representing the current configuration settings.
-        /// </summary>
-        /// <returns>An enumerable collection of key/value pairs, where each key is the name of a configuration property and each
-        /// value is its string representation. The collection is empty if there are no configuration values set.</returns>
-        public IEnumerable<KeyValuePair<string, string>> GetNameValuePairs()
+        IEnumerable<KeyValuePair<string, string>> INameValueProvider.GetNameValuePairs()
         {
             if (ConfigurationString != null) // empty string is legal.
                 yield return new KeyValuePair<string, string>(nameof(ConfigurationString), $"\"{ConfigurationString}\"");

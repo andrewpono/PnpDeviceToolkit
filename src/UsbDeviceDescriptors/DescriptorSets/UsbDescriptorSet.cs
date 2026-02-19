@@ -70,16 +70,7 @@ namespace Anp.UsbDeviceDescriptors
         // internal mutator; public collection is read‑only.
         internal void AddConfiguration(DeviceConfiguration cfg) => configurations.Add(cfg);
 
-        /// <summary>
-        /// Returns an enumerable collection of name/value pairs representing non-null string properties of the device
-        /// descriptor.
-        /// </summary>
-        /// <remarks>The returned collection includes entries for ManufacturerString, ProductString, and
-        /// SerialNumberString if their values are not null. Empty strings are considered valid values and will be
-        /// included.</remarks>
-        /// <returns>An enumerable collection of key/value pairs, where each key is the property name and each value is the
-        /// corresponding string value, quoted. Only properties with non-null values are included.</returns>
-        public IEnumerable<KeyValuePair<string, string>> GetNameValuePairs()
+        IEnumerable<KeyValuePair<string, string>> INameValueProvider.GetNameValuePairs()
         {
             if (ManufacturerString != null) // empty strings are legal.
                 yield return new KeyValuePair<string, string>(nameof(ManufacturerString), $"\"{ManufacturerString}\"");

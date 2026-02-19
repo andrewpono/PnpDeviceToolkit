@@ -141,11 +141,12 @@ namespace Anp.UsbDeviceDescriptors
             int minor = (bcd >> 4) & 0x0F;
             int sub = bcd & 0x0F;
 
-            // If any nibble is not valid BCD, fall back to hex digits for that nibble.
-            bool invalid = (minor > 9) || (sub > 9);
-            return invalid
-                ? $"{major}.{minor:X1}{sub:X1}"
-                : $"{major}.{minor}{sub}";
+            // If any nibble is not valid BCD, fall back to hex for the affected part.
+            bool majorInvalid = (major >> 4) > 9 || (major & 0x0F) > 9;
+            bool minorSubInvalid = (minor > 9) || (sub > 9);
+            string majorStr = majorInvalid ? $"{major:X2}" : $"{(major >> 4) * 10 + (major & 0x0F)}";
+            string minorSubStr = minorSubInvalid ? $"{minor:X1}{sub:X1}" : $"{minor}{sub}";
+            return $"{majorStr}.{minorSubStr}";
         }
     }
 }

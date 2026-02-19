@@ -20,7 +20,7 @@ namespace Anp.UsbDeviceDescriptors.Parsing
             Array.Resize(ref raw, Marshal.SizeOf<T>());
 
             GCHandle h = GCHandle.Alloc(raw, GCHandleType.Pinned);
-            try { return (T)Marshal.PtrToStructure(h.AddrOfPinnedObject(), typeof(T)); }
+            try { return Marshal.PtrToStructure<T>(h.AddrOfPinnedObject()); }
             finally { h.Free(); }
         }
 
