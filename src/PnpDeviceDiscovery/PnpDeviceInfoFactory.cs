@@ -74,7 +74,7 @@ namespace Anp.PnpDeviceDiscovery
             return devInfo;
         }
 
-        // Populate device info from the devnode (devInst) - most properties are here.
+        // Populate device info from the DevNode (devInst) - most properties are here.
         private static void PopulateFromDevNodeOrDefault(PnpDeviceInfo devInfo, uint devInst)
         {
             // For development, enumerate all property keys on the devnode.

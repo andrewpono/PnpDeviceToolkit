@@ -4,7 +4,7 @@
 namespace Anp.PnpDeviceDiscovery.Interop
 {
     /// <summary>
-    /// Collection of native methods supporting devnode access 
+    /// Collection of native methods supporting DevNode access 
     /// using the Configuration Manager API (CfgMgr32.dll).
     /// </summary>
     internal static partial class NativeMethods
@@ -35,7 +35,7 @@ namespace Anp.PnpDeviceDiscovery.Interop
         #region cfgmgr32 APIs
 
         /// <summary>Retrieves a DEVINST handle for a device instance ID, 
-        /// or the root devnode when pDeviceID is null.</summary>
+        /// or the root DevNode when pDeviceID is null.</summary>
         /// <param name="pdnDevInst">Receives the DEVINST handle.</param>
         /// <param name="pDeviceID">Optional device instance ID; null for the root devnode.</param>
         /// <param name="ulFlags">CM_LOCATE_DEVNODE_NORMAL, CM_LOCATE_DEVNODE_PHANTOM, 

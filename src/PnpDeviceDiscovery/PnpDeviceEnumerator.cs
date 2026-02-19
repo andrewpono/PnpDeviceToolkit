@@ -36,7 +36,7 @@ namespace Anp.PnpDeviceDiscovery
         /// contains this string are included. If null or empty, no filtering is applied.</param>
         /// <returns>An enumerable collection of <see cref="PnpDeviceInfo"/> objects representing the matching device interfaces.
         /// The collection may be empty if no devices match the criteria. Enumeration is performed lazily.</returns>
-        /// <exception cref="Win32Exception">Thrown if the underlying API call fails.</exception>"
+        /// <exception cref="Win32Exception">Thrown if the underlying API call fails.</exception>
         public static IEnumerable<PnpDeviceInfo> EnumerateDevices(Guid interfaceClassGuid = default,
                                                     DevicePresenceFilter presenceFilter = DevicePresenceFilter.Present,
                                                     string devicePathFilter = default)
@@ -115,7 +115,7 @@ namespace Anp.PnpDeviceDiscovery
         /// The method may throw an exception if the underlying system API call fails.</remarks>
         /// <returns>An enumerable collection of <see cref="Guid"/> values representing the interface class GUIDs 
         /// present on the system. Enumeration is performed lazily as the collection is iterated.</returns>
-        /// <exception cref="Win32Exception">Thrown if the underlying API call fails.</exception>"
+        /// <exception cref="Win32Exception">Thrown if the underlying API call fails.</exception>
         public static IEnumerable<Guid> EnumerateInterfaceClasses()
         {
             // Use checked arithmetic to detect overflow in case of a bug.

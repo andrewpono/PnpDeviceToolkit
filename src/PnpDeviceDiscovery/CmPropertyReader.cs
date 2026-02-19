@@ -23,7 +23,7 @@ namespace Anp.PnpDeviceDiscovery
                                              nameof(CM_Get_Device_Interface_Property));
 
         /// <summary>
-        /// Gets a devnode property value of the specified type.
+        /// Gets a DevNode property value of the specified type.
         /// </summary>
         /// <typeparam name="T">Return type.</typeparam>
         /// <param name="devInst">DEVINST obtained from CM_Locate_DevNode.</param>

@@ -20,7 +20,7 @@ namespace Anp.PnpDeviceDiscovery
                               nameof(CM_Get_Device_Interface_Property_Keys));
 
         /// <summary>
-        /// Enumerate all devnode property keys.
+        /// Enumerate all DevNode property keys.
         /// </summary>
         /// <param name="devInst">DEVINST obtained from CM_Locate_DevNode.</param>
         /// <returns>A collection of property keys if found, or an empty collection.</returns>

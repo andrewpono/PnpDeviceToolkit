@@ -31,7 +31,7 @@ namespace Anp.PnpDeviceDiscovery
 
         /// <summary>
         /// Display Name property of the device node.
-        /// ref="FriendlyName"/> if not empty, otherwise ref="Description"/>, null on N/A.
+        /// <see cref="FriendlyName"/> if not empty, otherwise <see cref="Description"/>, null on N/A.
         /// </summary>
         public string DisplayName { get; internal set; }
 

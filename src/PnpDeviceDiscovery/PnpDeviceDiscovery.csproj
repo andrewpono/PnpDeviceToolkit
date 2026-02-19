@@ -1,6 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- <TargetFramework>net48</TargetFramework> -->
     <TargetFrameworks>net48;netstandard2.0;net8.0-windows8.0</TargetFrameworks>
     <SupportedOSPlatformVersion>8.0</SupportedOSPlatformVersion>
 
@@ -14,8 +13,10 @@
     <Version>$(MajorVersion).$(MinorVersion).$(PatchVersion)$(PreReleaseSuffix)</Version>
     <!-- Binary compatibility version: keep stable for whole major -->
     <AssemblyVersion>$(MajorVersion).0.0.0</AssemblyVersion>
-    <!-- File / diagnostic version (Windows “File version”) -->
+    <!-- File / diagnostic version (Windows "File version") -->
     <FileVersion>$(MajorVersion).$(MinorVersion).$(PatchVersion).0</FileVersion>
+    <!-- Keep InformationalVersion equal to the SemVer; suppress the appended +<commit-hash> suffix -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 
     <RootNamespace>Anp.PnpDeviceDiscovery</RootNamespace>
   </PropertyGroup>

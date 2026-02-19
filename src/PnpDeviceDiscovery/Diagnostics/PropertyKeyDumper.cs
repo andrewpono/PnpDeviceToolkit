@@ -17,7 +17,7 @@ namespace Anp.PnpDeviceDiscovery.Diagnostics
         [Conditional("DEBUG")]
         internal static void PrintDevNodePropertyKeys(uint devInst)
         {
-            Debug.WriteLine($"devnode Property Keys for {devInst}:");
+            Debug.WriteLine($"DevNode Property Keys for {devInst}:");
             PrintKeys(CmPropertyKeysReader.EnumerateDevNodePropertyKeys(devInst));
         }
 

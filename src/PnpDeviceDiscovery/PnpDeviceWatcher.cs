@@ -80,7 +80,7 @@ namespace Anp.PnpDeviceDiscovery
         /// and you need to determine the appropriate GUID.</remarks>
         /// <param name="interfaceClassGuid">The GUID of the device interface class to monitor. 
         /// Specify <see cref="Guid.Empty"/> or omit to monitor all device interface classes.</param>
-        /// <exception cref="Win32Exception">Thrown if the underlying API call fails.</exception>"
+        /// <exception cref="Win32Exception">Thrown if the underlying API call fails.</exception>
         public void StartWatching(Guid interfaceClassGuid = default)
         {
             ThrowIfDisposed();
