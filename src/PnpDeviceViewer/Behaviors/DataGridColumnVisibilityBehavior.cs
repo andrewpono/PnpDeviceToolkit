@@ -34,10 +34,13 @@ namespace Anp.PnpDeviceViewer.Behaviors
         protected override void OnDetaching()
         {
             AssociatedObject.AutoGeneratingColumn -= OnAutoGeneratingColumn;
-            UnsubscribeFromItems(ColumnFilters);
 
+            // Unsubscribe CollectionChanged before UnsubscribeFromItems so that even if the
+            // latter throws, the collection-level handler is already detached.
             if (ColumnFilters is INotifyCollectionChanged observable)
                 observable.CollectionChanged -= OnFiltersCollectionChanged;
+
+            UnsubscribeFromItems(ColumnFilters);
 
             base.OnDetaching();
         }
@@ -108,7 +111,7 @@ namespace Anp.PnpDeviceViewer.Behaviors
             // Only refresh if the visibility property changed
             // Every property change triggers BeginInvoke.
             // For bulk updates (checking/unchecking multiple columns quickly),
-            // this could queue many refresh operations, trottling may be needed.
+            // this could queue many refresh operations, throttling may be needed.
             // Unlikely in this scenario, so keeping it simple for now.
             if (e.PropertyName == nameof(ColumnFilterToggle.IsVisible))
             {

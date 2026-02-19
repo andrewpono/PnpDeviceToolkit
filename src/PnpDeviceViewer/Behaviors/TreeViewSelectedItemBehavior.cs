@@ -148,12 +148,6 @@ namespace Anp.PnpDeviceViewer.Behaviors
                     {
                         return resultContainer;
                     }
-                    else
-                    {
-                        // The object is not under this TreeViewItem
-                        // so collapse it.
-                        //subContainer.IsExpanded = false;
-                    }
                 }
             }
 

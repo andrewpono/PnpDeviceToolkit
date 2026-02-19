@@ -362,7 +362,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
 
         private void OnDeviceArrived(object sender, PnpDeviceInfo e)
         {
-            _dispatcherService.Invoke(() =>
+            _dispatcherService.BeginInvoke(() =>
             {
                 DeviceList.Add(new DeviceInfoRecord(e, PnpEventType.Arrived));
                 StatusText = $"{e.DisplayName} arrived.";
@@ -371,7 +371,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
 
         private void OnDeviceRemoved(object sender, PnpDeviceInfo e)
         {
-            _dispatcherService.Invoke(() =>
+            _dispatcherService.BeginInvoke(() =>
             {
                 DeviceList.Add(new DeviceInfoRecord(e, PnpEventType.Removed));
                 StatusText = $"{e.DisplayName} removed.";
@@ -383,10 +383,19 @@ namespace Anp.PnpDeviceViewer.ViewModels
             if (_isShuttingDown || e == null || !IsLogEnabled || MaxLogEntries <= 0)
                 return;
 
-            _dispatcherService.Invoke(() =>
+            // Capture flags on the calling thread; re-check inside BeginInvoke to guard against
+            // a concurrent Dispose() that sets _isShuttingDown between the check above and
+            // the actual execution on the UI thread.
+            bool isShuttingDown = _isShuttingDown;
+            int maxLogEntries = MaxLogEntries;
+
+            _dispatcherService.BeginInvoke(() =>
             {
+                if (isShuttingDown || maxLogEntries <= 0)
+                    return;
+
                 LogEntries.Add(e);
-                TrimCollectionToMaxSize(LogEntries, MaxLogEntries);
+                TrimCollectionToMaxSize(LogEntries, maxLogEntries);
                 ClearLogCommand.RaiseCanExecuteChanged();
             });
 
@@ -429,7 +438,6 @@ namespace Anp.PnpDeviceViewer.ViewModels
             });
 
             TimeSpan duration = DateTime.Now - start;
-            string presence = IsAllClassesEnabled ? "installed" : "present";
             StatusText = $"Enumerated {pnpDevices.Count} {SelectedDevicePresence} devices in {(int)duration.TotalMilliseconds}ms";
             
             DeviceList.AddRange(pnpDevices);
@@ -446,6 +454,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
         private void UpdateCommandStatus()
         {
             GetDevicesCommand.RaiseCanExecuteChanged();
+            ResetDiClassesCommand.RaiseCanExecuteChanged();
             ClearDeviceListCommand.RaiseCanExecuteChanged();
             ClearLogCommand.RaiseCanExecuteChanged();
             SaveAsCommand.RaiseCanExecuteChanged();
