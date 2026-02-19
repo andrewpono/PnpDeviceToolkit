@@ -1,5 +1,6 @@
 ﻿using Anp.PnpDeviceDiscovery.Diagnostics;
 using System;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 
@@ -31,7 +32,8 @@ namespace Anp.PnpDeviceDiscovery.Interop
             // ReleaseHandle MUST NOT fail: returning false triggers the releaseHandleFailed MDA,
             // and this method runs in a CER. Log, but always report success to SafeHandle.
             if (cr != NativeMethods.CONFIGRET.CR_SUCCESS)
-                PnpDiag.ReportError($"{nameof(NativeMethods.CM_Unregister_Notification)} failed: {cr}");
+                // Don't use the logger here since it may be disposed already. Write to Debug instead.
+                Debug.WriteLine($"{nameof(NativeMethods.CM_Unregister_Notification)} failed: {cr}");
             return true;
         }
     }

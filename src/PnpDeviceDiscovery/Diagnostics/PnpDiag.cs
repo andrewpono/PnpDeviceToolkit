@@ -13,6 +13,7 @@ namespace Anp.PnpDeviceDiscovery.Diagnostics
     {
         /// <summary>
         /// Raised whenever the library reports an error. Always fires; handler runs on the caller’s thread.
+        /// Static event - subscribers should be careful to avoid memory leaks by unsubscribing when no longer needed.
         /// </summary>
         public static event EventHandler<PnpError> Error;
 
@@ -44,7 +45,8 @@ namespace Anp.PnpDeviceDiscovery.Diagnostics
             {
                 foreach (var d in handler.GetInvocationList())
                 {
-                    try { ((EventHandler<PnpError>)d)(typeof(PnpDiag), args); }
+                    // .NET events use null as sender for static events or a singleton instance
+                    try { ((EventHandler<PnpError>)d)(null, args); }
                     catch { /* never let subscriber throw back */ }
                 }
             }

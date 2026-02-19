@@ -31,7 +31,7 @@ namespace Anp.PnpDeviceDiscovery
 
         /// <summary>
         /// Display Name property of the device node.
-        /// <see cref="FriendlyName"/> if not empty, otherwise <see cref="Description"/>, null on N/A.
+        /// Win32 API typically returns <see cref="FriendlyName"/> if not empty, otherwise <see cref="Description"/>, null on N/A.
         /// </summary>
         public string DisplayName { get; internal set; }
 

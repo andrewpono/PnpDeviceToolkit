@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using static Anp.PnpDeviceDiscovery.Interop.NativeMethods;
 
+
 namespace Anp.PnpDeviceDiscovery.Parsing
 {
     internal static class DevicePropertyParser
@@ -36,8 +37,7 @@ namespace Anp.PnpDeviceDiscovery.Parsing
             if (propType != DEVPROPTYPE.Empty && !propType.IsCompatibleWith(ut))
             {
                 PnpDiag.Debug($"Type mismatch: native={propType}, requested={typeof(T).Name}");
-                if (Debugger.IsAttached)
-                    Debugger.Break();
+                //if (Debugger.IsAttached) Debugger.Break();
                 return default;
             }
 

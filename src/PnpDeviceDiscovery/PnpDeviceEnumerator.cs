@@ -33,7 +33,7 @@ namespace Anp.PnpDeviceDiscovery
         /// <param name="presenceFilter">A value that determines whether to include 
         /// only currently present device interfaces or all ever installed interfaces.</param>
         /// <param name="devicePathFilter">A substring to filter device paths. Only device interfaces whose device path 
-        /// contains this string are included. If null or empty, no filtering is applied.</param>
+        /// contains this string are included. If null, empty or whitespace, no filtering is applied.</param>
         /// <returns>An enumerable collection of <see cref="PnpDeviceInfo"/> objects representing the matching device interfaces.
         /// The collection may be empty if no devices match the criteria. Enumeration is performed lazily.</returns>
         /// <exception cref="Win32Exception">Thrown if the underlying API call fails.</exception>
@@ -98,7 +98,7 @@ namespace Anp.PnpDeviceDiscovery
 
                 foreach (var path in paths)
                 {
-                    if (!string.IsNullOrEmpty(devicePathFilter)
+                    if (!string.IsNullOrWhiteSpace(devicePathFilter)
                         && path.IndexOf(devicePathFilter, StringComparison.OrdinalIgnoreCase) < 0)
                         continue;
                     if (devicePaths.Add(path)) // dedupe

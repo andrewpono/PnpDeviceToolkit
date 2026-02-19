@@ -107,6 +107,7 @@ namespace Anp.PnpDeviceDiscovery
             // Power state, mostly available for present devices.
             var powerData = CmPropertyReader.GetDevNodePropertyOrDefault<byte[]>(devInst, DEVPKEY_Device_PowerData);
             // avoid marshaling to struct as we only need one field.
+            // If int is not in the enumeration, raw value will be returned.
             devInfo.PowerState = powerData?.Length >= (powerStateOffset + sizeof(int))
                 ? (DevicePowerState)BitConverter.ToInt32(powerData, powerStateOffset)
                 : DevicePowerState.Unspecified;

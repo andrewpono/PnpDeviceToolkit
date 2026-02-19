@@ -13,7 +13,7 @@ namespace Anp.PnpDeviceDiscovery.Parsing
         /// Parse the device path for VID and PID values, if present.
         /// </summary>
         /// <remarks>Microsoft documents the USB hardware ID format explicitly 
-        /// (e.g., USB\VID_046DPID_C534REV_0001).</remarks>
+        /// (e.g., USB\VID_046D&amp;PID_C534REV_0001).</remarks>
         /// <param name="devicePath">device path to parse</param>
         /// <returns>VID and PID values as tuple if found, otherwise nulls.</returns>
         internal static (ushort? vid, ushort? pid) GetVidPidOrNull(string devicePath)
