@@ -39,8 +39,8 @@
             <MenuItem Header="_File" Margin="0,0,20,0">
                 <MenuItem Header="_Save As..." Command="{Binding SaveAsCommand}"/>
                 <Separator/>
-                <MenuItem Header="Open Settings Files Location" Command="{Binding OpenSettingsFileLocationCommand}" 
-                          ToolTip="Open settings files directory."/>
+                <MenuItem Header="Open Settings Folder" Command="{Binding OpenSettingsFileLocationCommand}" 
+                          ToolTip="Open settings directory in Explorer"/>
             </MenuItem>
             <MenuItem Header="_Edit" Margin="0,0,20,0">
                 <MenuItem Header="DI Classes" ToolTip="Manage device interface class collection"
@@ -67,16 +67,20 @@
                 <MenuItem Header="Get All DI Classes" Command="{Binding GetAllDiClassesCommand}"
                           ToolTip="Get all device interface class GUIDs available on this PC"/>
             </MenuItem>
-            <MenuItem Header="_Options" StaysOpenOnClick="True">
-                <MenuItem Header="Enable Device _Tree" IsCheckable="True" IsChecked="{Binding IsDeviceTreeEnabled}"
-                          ToolTip="Enable/show device tree. Device tree is limited, but may be useful."/>
-                <MenuItem Header="Enable _Log" IsCheckable="True" IsChecked="{Binding IsLogEnabled}"
+            <MenuItem Header="_Options">
+                <MenuItem Header="Enable Device _Tree" IsCheckable="True" IsChecked="{Binding IsDeviceTreeEnabled}" StaysOpenOnClick="True"
+                          ToolTip="Enable/show device tree. Device tree is limited, but may be useful"/>
+                <MenuItem Header="Enable _Log" IsCheckable="True" IsChecked="{Binding IsLogEnabled}" StaysOpenOnClick="True"
                           ToolTip="Enable/show diagnostic messages log."/>
-                <StackPanel Orientation="Horizontal">
-                    <Label Content="Max Log Entries"/>
-                    <TextBox Width="50" Text="{Binding MaxLogEntries}" Margin="2,0" VerticalContentAlignment="Center"
-                        ToolTip="Maximum number of log entries displayed."/>
-                </StackPanel>
+                <MenuItem StaysOpenOnClick="True" ToolTip="Maximum number of event log entries">
+                    <MenuItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <AccessText Text="Max Log _Entries" VerticalAlignment="Center" />
+                            <TextBox Width="50" Text="{Binding MaxLogEntries}" Margin="6,0,0,0"
+                                     VerticalContentAlignment="Center" ToolTip="Maximum number of event log entries"/>
+                        </StackPanel>
+                    </MenuItem.Header>
+                </MenuItem>
             </MenuItem>
         </Menu>
 
@@ -121,7 +125,7 @@
                         </ScrollViewer>
                         <Border  Grid.Column="1" BorderBrush="LightGray" BorderThickness="2,0,0,0" Margin="0,5"/>
                         <CheckBox Grid.Column="1" Content="All" IsChecked="{Binding IsAllClassesEnabled}" Margin="5,5" VerticalAlignment="Center"
-                                  ToolTip="Watch or enumerate all device interface classes available on this machine."/>
+                                  ToolTip="Watch or enumerate all device interface classes available on this machine"/>
                     </Grid>
                     <GroupBox.ContextMenu>
                         <ContextMenu ItemsSource="{StaticResource SharedMenuItems}">
@@ -141,7 +145,8 @@
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
                     <GroupBox Header="Path Filter" Grid.ColumnSpan="3" Margin="0,0,0,5">
-                        <TextBox Text="{Binding PathFilterText, UpdateSourceTrigger=PropertyChanged}" MinWidth="150"/>
+                        <TextBox Text="{Binding PathFilterText, UpdateSourceTrigger=PropertyChanged}" MinWidth="150"
+                                 ToolTip="Case-insensitive substring filter applied to device paths.&#x0a;Used during enumeration and watching (e.g. VID_1234)"/>
                     </GroupBox>
                     <GroupBox Header="Watch" Grid.Row="1" Grid.Column="0" Padding="5,0">
                         <Grid VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
@@ -150,7 +155,7 @@
                                 <RowDefinition/>
                             </Grid.RowDefinitions>
                             <CheckBox Content="Enable" Grid.Row="0" IsChecked="{Binding IsWatcherEnabled}" Margin="5" VerticalAlignment="Center"
-                                ToolTip="Enable watcher."/>
+                                ToolTip="Enable watcher"/>
                         </Grid>
                     </GroupBox>
                     <GroupBox Header="Enumerate" Grid.Row="1" Grid.Column="1" Padding="5,0">
@@ -161,9 +166,9 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <ComboBox ItemsSource="{Binding DevicePresenceFilters}" SelectedItem="{Binding SelectedDevicePresence}" Margin="5" MinWidth="80"
-                                      ToolTip="Enumerate devices currently present or all ever installed."/>
+                                      ToolTip="Enumerate devices currently present or all ever installed"/>
                             <Button Content="Enumerate" Grid.Row="2" Command="{Binding GetDevicesCommand}" Margin="5"
-                                    ToolTip="Enumerate devices according to selected filters."/>
+                                    ToolTip="Enumerate devices according to selected filters"/>
                         </Grid>
                     </GroupBox>
                     <GroupBox Header="Results" Grid.Row="1" Grid.Column="2" Padding="5,0">
@@ -174,9 +179,9 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <CheckBox Content="Auto-Clear" IsChecked="{Binding IsAutoClearEnabled}" Margin="5" VerticalAlignment="Center"
-                                ToolTip="Auto clear results prior to new enumeration."/>
+                                ToolTip="Auto clear results prior to new enumeration"/>
                             <Button Content="Clear" Grid.Row="2" Command="{Binding ClearDeviceListCommand}" Margin="5"
-                                ToolTip="Clear results list."/>
+                                ToolTip="Clear results list"/>
                         </Grid>
                     </GroupBox>
                 </Grid>
@@ -246,7 +251,7 @@
 
                         </Grid>
                     </TabItem>
-                    <TabItem Header="Log" d:Visibility="Visible" ToolTip="Diagnostic messages. Empty = good."
+                    <TabItem Header="Log" d:Visibility="Visible" ToolTip="Diagnostic messages. Empty = good"
                              Visibility="{Binding IsLogEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <DataGrid ItemsSource="{Binding LogEntries}" Margin="0,5,0,0"
                                   AutoGenerateColumns="True" IsReadOnly="True" SelectionMode="Extended"
