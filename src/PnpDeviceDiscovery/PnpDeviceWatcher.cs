@@ -85,15 +85,17 @@ namespace Anp.PnpDeviceDiscovery
         {
             ThrowIfDisposed();
 
+            List<SafeCmNotificationHandle> staleHandles = null;
+            SafeCmNotificationHandle newHandle;
+
             lock (lockObject)
             {
-                // Check disposed again inside the lock
                 ThrowIfDisposed();
 
                 if (registeredGuids.ContainsKey(interfaceClassGuid))
                 {
                     PnpDiag.Debug($"Already watching for GUID {interfaceClassGuid}");
-                    return; // Already watching this GUID.
+                    return;
                 }
 
                 if (registeredGuids.ContainsKey(Guid.Empty))
@@ -102,60 +104,86 @@ namespace Anp.PnpDeviceDiscovery
                     return;
                 }
 
-                // If switching to "all", drop specific registrations to avoid duplicates
-                if (interfaceClassGuid == Guid.Empty && registeredGuids.Count > 0)
-                    StopWatching(Guid.Empty);
-
-                // will register all classes if interfaceClassGuid is Guid.Empty
+                // Register first; if this fails, we haven't changed existing registrations.
                 var filter = CM_NOTIFY_FILTER.CreateForDeviceInterface(interfaceClassGuid);
 
                 var cr = CM_Register_Notification(
                     ref filter,
-                    IntPtr.Zero, // pContext
+                    IntPtr.Zero,
                     deviceNotificationCallback,
-                    out var notifyContext);
+                    out newHandle);
 
                 ThrowOnCfgError(cr, nameof(CM_Register_Notification));
 
-                registeredGuids[interfaceClassGuid] = notifyContext;
-                //PnpDiag.Debug($"{this}: Successfully registered for GUID {interfaceClassGuid} with handle {notifyContext}.");
+                // If switching to "all", now snapshot old handles and clear them.
+                if (interfaceClassGuid == Guid.Empty && registeredGuids.Count > 0)
+                    staleHandles = SnapshotAndClearHandles();
+
+                registeredGuids[interfaceClassGuid] = newHandle;
+            }
+
+            // Unregister stale handles outside the lock.
+            if (staleHandles != null)
+            {
+                foreach (var h in staleHandles)
+                {
+                    try { h?.Dispose(); }
+                    catch (Exception ex) { PnpDiag.ReportError($"Failed to unregister notification: {ex}", ex); }
+                }
             }
         }
 
+
         /// <summary>
-        /// Stops watching for device interface notifications for a specific device interface class 
+        /// Stops watching for device interface notifications for a specific device interface class
         /// or for all registered classes.
         /// </summary>
-        /// <param name="interfaceClassGuid">The GUID of the device interface class to stop watching. 
+        /// <param name="interfaceClassGuid">The GUID of the device interface class to stop watching.
         /// Specify <see cref="Guid.Empty"/> or omit to stop watching for all previously registered classes.</param>
         public void StopWatching(Guid interfaceClassGuid = default)
         {
             ThrowIfDisposed();
+
+            List<SafeCmNotificationHandle> handlesToDispose;
 
             lock (lockObject)
             {
                 // Check disposed again inside the lock
                 ThrowIfDisposed();
 
-                // Unregister all notifications
                 if (interfaceClassGuid == Guid.Empty)
                 {
-                    // copy keys to a new list to avoid modifying the collection while iterating
-                    foreach (var g in new List<Guid>(registeredGuids.Keys))
-                    {
-                        registeredGuids[g].Dispose();
-                        registeredGuids.Remove(g);
-                    }
-                    return;
+                    handlesToDispose = SnapshotAndClearHandles();
                 }
-
-                // Unregister specific GUID
-                if (registeredGuids.TryGetValue(interfaceClassGuid, out var handle))
+                else if (registeredGuids.TryGetValue(interfaceClassGuid, out var handle))
                 {
-                    handle.Dispose();
+                    handlesToDispose = new List<SafeCmNotificationHandle> { handle };
                     registeredGuids.Remove(interfaceClassGuid);
                 }
+                else
+                {
+                    return;
+                }
             }
+
+            // Unregister outside the lock — CM_Unregister_Notification may block
+            // waiting for in-flight callbacks, and callbacks must not re-enter this lock.
+            foreach (var h in handlesToDispose)
+            {
+                // Dispose should not throw; just in case, report and continue.
+                try { h?.Dispose(); }
+                catch (Exception ex) { PnpDiag.ReportError($"Failed to unregister notification: {ex}", ex); }
+            }
+
+        }
+
+        // Snapshots all registered handles into a new list and clears the dictionary.
+        // MUST be called while holding lockObject.
+        private List<SafeCmNotificationHandle> SnapshotAndClearHandles()
+        {
+            var snapshot = new List<SafeCmNotificationHandle>(registeredGuids.Values);
+            registeredGuids.Clear();
+            return snapshot;
         }
 
         // The callback method that processes device notifications from the system. Must be quick.
