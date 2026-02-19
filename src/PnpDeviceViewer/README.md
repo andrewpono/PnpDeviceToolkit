@@ -72,7 +72,7 @@ While built as a demo, the application is feature-complete and can be used for e
 ### Filtering Devices
 
 - **Device Presence**: Choose "Present" for currently connected devices or "All" for everything ever installed
-- **Path Filter**: Enter text to match against device instance paths (e.g., "USB\VID_046D" for Logitech USB devices)
+- **Path Filter**: Enter text to match against device instance paths (e.g., "VID_046D" for Logitech USB devices)
 
 ### Viewing Device Details
 

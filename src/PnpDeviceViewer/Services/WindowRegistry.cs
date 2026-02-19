@@ -110,9 +110,11 @@ namespace Anp.PnpDeviceViewer.Services
         }
 
         // Helper to create generic text windows.
+        // Reads vm.Title and vm.TextContent directly (not via DataContext binding) because the
+        // window is created before WindowManager sets DataContext, and these values are immutable.
         private static Window CreateGenericTextWindow(TextDisplayViewModel vm)
         {
-            if (vm == null) 
+            if (vm == null)
                 throw new ArgumentNullException(nameof(vm));
 
             var window = new Window
