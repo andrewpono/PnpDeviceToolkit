@@ -48,7 +48,10 @@ namespace Anp.PnpDeviceViewer.ViewModels
         private static readonly StringComparer InstanceIdComparer = StringComparer.OrdinalIgnoreCase;
 
         // Device Tree node index for fast lookup
-        private Dictionary<string, DeviceTreeNode> _deviceTreeIndex;
+        private IReadOnlyDictionary<string, DeviceTreeNode> _deviceTreeIndex;
+
+        // Stored so it can be unsubscribed in Dispose()
+        private readonly PropertyChangedEventHandler _propertyChangedHandler;
 
         #region Data Collections
         // List of Device Interface Classes (GUIDs) to monitor/enumerate
@@ -200,6 +203,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
             _fileService = fileService ?? throw new ArgumentNullException(nameof(fileService));
             _dispatcherService = dispatcherService ?? throw new ArgumentNullException(nameof(dispatcherService));
             _exportService = exportService ?? throw new ArgumentNullException(nameof(exportService));
+            _propertyChangedHandler = (s, e) => UpdateCommandStatus();
 
             // get app version for title
             string versionPart = string.IsNullOrWhiteSpace(infoVersion) ? "" : $" v{infoVersion}";
@@ -247,7 +251,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
             SetupWatcher(IsWatcherEnabled);
 
             // Watch for property changes to update command status
-            PropertyChanged += (s, e) => { UpdateCommandStatus(); };
+            PropertyChanged += _propertyChangedHandler;
         }
 
         #region Event Handlers
@@ -615,7 +619,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
 
             try
             {
-                var roots = DeviceTreeBuilder.Build(DeviceList, out Dictionary<string, DeviceTreeNode> index);
+                var roots = DeviceTreeBuilder.Build(DeviceList, out IReadOnlyDictionary<string, DeviceTreeNode> index);
 
                 _deviceTreeIndex = index;
 
@@ -713,7 +717,6 @@ namespace Anp.PnpDeviceViewer.ViewModels
                 return;
 
             var vm = new UsbDescriptorsViewModel(_fileService, _dispatcherService);
-            //vm.InitializeWithDevice(SelectedDevice);
             vm.InitializeWithDevice(SelectedDevice.DeviceInfo);
             _windowManager.ShowWindow(vm);
         }
@@ -801,7 +804,10 @@ namespace Anp.PnpDeviceViewer.ViewModels
         #region IDisposable Support
         public void Dispose()
         {
-            // Stop accepting new events first
+            // Set shutdown flag first so any in-flight event callbacks bail out immediately.
+            _isShuttingDown = true;
+
+            // Stop accepting new events
             if (_pnpWatcher != null)
             {
                 _pnpWatcher.DeviceArrived -= OnDeviceArrived;
@@ -814,8 +820,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
             }
 
             PnpDiag.Error -= PnpDiag_Error;
-
-            _isShuttingDown = true;
+            PropertyChanged -= _propertyChangedHandler;
 
             try
             {

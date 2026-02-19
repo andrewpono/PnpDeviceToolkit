@@ -15,12 +15,12 @@ namespace Anp.PnpDeviceViewer.ViewModels
         /// Builds tree roots and returns an index of every node by InstanceId.
         /// </summary>
         /// <param name="flat">Collection of device records to build tree from.</param>
-        /// <param name="index">Output dictionary mapping InstanceId to DeviceTreeNode. 
+        /// <param name="index">Output read-only dictionary mapping InstanceId to DeviceTreeNode.
         /// Always non-null, but may be empty if input is null/empty.</param>
         /// <returns>Observable collection of root nodes. Never null.</returns>
         public static ObservableCollection<DeviceTreeNode> Build(
             IEnumerable<DeviceInfoRecord> flat,
-            out Dictionary<string, DeviceTreeNode> index)
+            out IReadOnlyDictionary<string, DeviceTreeNode> index)
         {
             if (flat == null) 
                 throw new ArgumentNullException(nameof(flat));

@@ -2,6 +2,8 @@
 using MvvmHelpers.Commands;
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+
 
 namespace Anp.PnpDeviceViewer.ViewModels
 {
@@ -19,6 +21,8 @@ namespace Anp.PnpDeviceViewer.ViewModels
         public Command AddDiClassCommand { get; }
         public Command RemoveDiClassCommand { get; }
 
+        private readonly PropertyChangedEventHandler _propertyChangedHandler;
+
         public DiClassEditorViewModel() : this(new ObservableCollection<DeviceInterfaceClassItem>())
         {
         }
@@ -31,13 +35,12 @@ namespace Anp.PnpDeviceViewer.ViewModels
             AddDiClassCommand = new Command(AddDeviceInterfaceClass);
             RemoveDiClassCommand = new Command(RemoveDeviceInterfaceClass, () => SelectedDeviceInterfaceClass != null);
 
-            PropertyChanged += (s, e) =>
+            _propertyChangedHandler = (s, e) =>
             {
                 if (e.PropertyName == nameof(SelectedDeviceInterfaceClass))
-                {
                     RemoveDiClassCommand.RaiseCanExecuteChanged();
-                }
             };
+            PropertyChanged += _propertyChangedHandler;
         }
 
         private void AddDeviceInterfaceClass()
