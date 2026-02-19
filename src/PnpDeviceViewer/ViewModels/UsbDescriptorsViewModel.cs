@@ -1,6 +1,7 @@
 ﻿using Anp.PnpDeviceDiscovery;
 using Anp.PnpDeviceViewer.Services;
 using Anp.UsbDeviceDescriptors;
+using Anp.UsbDeviceDescriptors.Diagnostics;
 using Denxorz.ObservableCollectionWithAddRange;
 using MvvmHelpers;
 using MvvmHelpers.Commands;
@@ -12,13 +13,22 @@ using System.Threading.Tasks;
 
 namespace Anp.PnpDeviceViewer.ViewModels
 {
-    public class UsbDescriptorsViewModel : BaseViewModel
+    /// <summary>
+    /// View model for the USB Descriptors window.
+    /// Loads and exposes descriptor data for a single USB device, and surfaces
+    /// informational and diagnostic messages on separate channels so they do not
+    /// overwrite each other.
+    /// </summary>
+    public class UsbDescriptorsViewModel : BaseViewModel, IDisposable
     {
         private readonly IFileService _fileService;
         private readonly IDispatcherService _dispatcherService;
 
+        private readonly EventHandler<UsbError> _usbDiagErrorHandler;
+
         private PnpDeviceInfo _deviceInfo;
         private UsbDescriptorSet _descriptorSet;
+        private bool _isShuttingDown;
 
 
         public ObservableRangeCollection<DescriptorTreeNode> RootNodes { get; } 
@@ -35,21 +45,47 @@ namespace Anp.PnpDeviceViewer.ViewModels
         }
 
         string _statusMessage;
+        /// <summary>
+        /// Informational status message describing the outcome of the most recent user action
+        /// (e.g. load result, saved path, language IDs found).
+        /// </summary>
         public string StatusMessage
         {
             get => _statusMessage;
             set => SetProperty(ref _statusMessage, value);
         }
 
+        string _diagnosticMessage;
+        /// <summary>
+        /// Diagnostic message surfaced from <see cref="UsbDiag.Error"/> or from a
+        /// <see cref="StringDescriptor.HasLengthMismatch"/> detected during a manual string read.
+        /// <see langword="null"/> (hidden) when no diagnostic is pending; cleared automatically
+        /// at the start of every new user-initiated action.
+        /// </summary>
+        public string DiagnosticMessage
+        {
+            get => _diagnosticMessage;
+            set => SetProperty(ref _diagnosticMessage, value);
+        }
+
         public Command SaveAsCommand { get; }
         public Command GetLangIdsCommand { get; }
         public Command GetStringCommand { get; }
 
+        /// <summary>
+        /// Parameterless constructor required for design-time support.
+        /// Instantiates real services; this VM has no design-mode-only path so it is acceptable.
+        /// </summary>
         public UsbDescriptorsViewModel()
             : this(new FileService(), new DispatcherService())
         {
         }
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="UsbDescriptorsViewModel"/> with the specified services.
+        /// Subscribes to <see cref="UsbDiag.Error"/> for the lifetime of this instance;
+        /// call <see cref="Dispose"/> (or close the window) to unsubscribe.
+        /// </summary>
         public UsbDescriptorsViewModel(IFileService fileService, IDispatcherService dispatcherService)
         {
             _fileService = fileService ?? throw new ArgumentNullException(nameof(fileService));
@@ -57,6 +93,9 @@ namespace Anp.PnpDeviceViewer.ViewModels
             SaveAsCommand = new Command(SaveAs, _ => _descriptorSet != null);
             GetLangIdsCommand = new Command(GetLangIds, _ => _descriptorSet != null);
             GetStringCommand = new Command(GetString, _ => _descriptorSet != null);
+
+            _usbDiagErrorHandler = UsbDiag_Error;
+            UsbDiag.Error += _usbDiagErrorHandler;
         }
 
         /// <summary>
@@ -65,7 +104,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
         public void InitializeWithDevice(PnpDeviceInfo deviceInfo)
         {
             _deviceInfo = deviceInfo ?? throw new ArgumentNullException(nameof(deviceInfo));
-            Task.Run(() => LoadDescriptorsFromDeviceAsync(deviceInfo));
+            LoadDescriptorsFromDeviceAsync(deviceInfo);
             SaveAsCommand.RaiseCanExecuteChanged();
             GetLangIdsCommand.RaiseCanExecuteChanged();
             GetStringCommand.RaiseCanExecuteChanged();
@@ -80,6 +119,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
                 RootNodes.Clear();
                 DescriptorFields.Clear();
                 StatusMessage = "Loading descriptors...";
+                DiagnosticMessage = null;
             });
 
             string parentId = deviceInfo.ParentInstanceId;
@@ -248,6 +288,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
 
         private void GetLangIds(object param)
         {
+            DiagnosticMessage = null;
             if (_deviceInfo == null)
             {
                 StatusMessage = "No device selected.";
@@ -255,9 +296,10 @@ namespace Anp.PnpDeviceViewer.ViewModels
             }
             try
             {
-                var langIds = UsbDescriptorReader.GetSupportedLanguageIds(_deviceInfo.ParentInstanceId, (uint)_deviceInfo.BusAddress);
-                var suffix = langIds.Count() == 1 ? "" : "s";
-                StatusMessage = $"Found {langIds.Count()} language ID{suffix}: " +
+                var langIds = UsbDescriptorReader.GetSupportedLanguageIds(_deviceInfo.ParentInstanceId, 
+                    (uint)_deviceInfo.BusAddress).ToList();
+                var suffix = langIds.Count == 1 ? "" : "s";
+                StatusMessage = $"Found {langIds.Count} language ID{suffix}: " +
                     $"{string.Join(", ", langIds.Select(id => $"0x{id:x4}"))}";
             }
             catch (Exception ex)
@@ -268,6 +310,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
 
         private void GetString(object param)
         {
+            DiagnosticMessage = null;
             if (_deviceInfo == null)
             {
                 StatusMessage = "No device selected.";
@@ -277,8 +320,11 @@ namespace Anp.PnpDeviceViewer.ViewModels
             {
                 byte idx = byte.Parse((string)param);
                 // DeviceIoControl call returns "device is not functioning" for invalid indexes.
-                var strDescriptor = UsbDescriptorReader.GetStringDescriptor(_deviceInfo.ParentInstanceId, (uint)_deviceInfo.BusAddress, idx);
+                var strDescriptor = UsbDescriptorReader.GetStringDescriptor(_deviceInfo.ParentInstanceId, 
+                    (uint)_deviceInfo.BusAddress, idx);
                 StatusMessage = $"String {idx}: \"{strDescriptor.String}\"";
+                if (strDescriptor.HasLengthMismatch)
+                    DiagnosticMessage = $"[Diag] {strDescriptor.DiagnosticNote}";
             }
             catch (Exception ex)
             {
@@ -286,8 +332,33 @@ namespace Anp.PnpDeviceViewer.ViewModels
             }
         }
 
+        private void UsbDiag_Error(object sender, UsbError e)
+        {
+            if (_isShuttingDown || e == null)
+                return;
+
+            _dispatcherService.BeginInvoke(() =>
+            {
+                if (_isShuttingDown)
+                    return;
+
+                DiagnosticMessage = $"[Diag] {e.Source}: {e.Message}";
+            });
+        }
+
+        /// <summary>
+        /// Unsubscribes from <see cref="UsbDiag.Error"/> and suppresses any pending
+        /// dispatcher callbacks. Should be called when the owning window is closed.
+        /// </summary>
+        public void Dispose()
+        {
+            _isShuttingDown = true;
+            UsbDiag.Error -= _usbDiagErrorHandler;
+        }
+
         private void SaveAs(object param)
         {
+            DiagnosticMessage = null;
             if (_descriptorSet == null)
                 return;
 

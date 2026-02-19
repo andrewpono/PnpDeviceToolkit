@@ -28,13 +28,13 @@
             </MenuItem>
             <MenuItem Header="_Tools">
                 <MenuItem Header="Get Language IDs" Command="{Binding GetLangIdsCommand}"/>
-                <MenuItem  Command="{Binding GetStringCommand}" CommandParameter="{Binding Text, ElementName=tbStringIndex}"
-                           ToolTip="Get string descriptor by its index">
+                <MenuItem StaysOpenOnClick="True" ToolTip="Get string descriptor by its index." 
+                          Command="{Binding GetStringCommand}" CommandParameter="{Binding Text, ElementName=tbStringIndex}" >
                     <MenuItem.Header>
                         <StackPanel Orientation="Horizontal">
-                            <Label Content="Get String at Index" />
-                            <TextBox Text="1" Width="30" Name="tbStringIndex" Margin="2,0" VerticalContentAlignment="Center"
-                                     ToolTip="String descriptor index (1 - 255)"/>
+                            <AccessText Text="Get String at Index" VerticalAlignment="Center" />
+                            <TextBox Width="30" Text="1" Margin="6,0,0,0" Name="tbStringIndex"
+                                     VerticalContentAlignment="Center" ToolTip="String descriptor index (1 - 255)" />
                         </StackPanel>
                     </MenuItem.Header>
                 </MenuItem>
@@ -69,8 +69,27 @@
                   VerticalGridLinesBrush="LightGray" HorizontalGridLinesBrush="LightGray" Margin="5">
         </DataGrid>
 
-        <StatusBar Grid.Row="2" Grid.ColumnSpan="2" Margin="5,0,5,5">
-            <StatusBarItem Content="{Binding StatusMessage}" />
-        </StatusBar>
+        <Border Grid.Row="2" Grid.ColumnSpan="2" Margin="5,0,5,5"
+                BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"
+                Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}">
+            <StackPanel Margin="4,1,4,1">
+                <TextBox Text="{Binding StatusMessage, Mode=OneWay}" IsReadOnly="True"
+                         BorderThickness="0" Background="Transparent" IsTabStop="False" />
+                <TextBox Text="{Binding DiagnosticMessage, Mode=OneWay}" IsReadOnly="True"
+                         BorderThickness="0" Background="Transparent" IsTabStop="False"
+                         Foreground="OrangeRed">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Style.Triggers>
+                                <Trigger Property="Text" Value="">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>
