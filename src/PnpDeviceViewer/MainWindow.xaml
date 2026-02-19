@@ -206,8 +206,8 @@
                                 </MouseBinding>
                             </DataGrid.InputBindings>
                             <i:Interaction.Behaviors>
-                                <!--Scroll selected item into view-->
-                                <behaviors:DataGridScrollIntoViewBehavior />
+                                <!--Scroll selected item into view when SelectedDevice changes (e.g. tree sync)-->
+                                <behaviors:DataGridScrollIntoViewBehavior ScrollTrigger="{Binding SelectedDevice}"/>
                                 <behaviors:DataGridFormattingBehavior DateTimeFormat="HH:mm:ss.fff" HexFormat="0x{0:x4}"/>
                                 <behaviors:DataGridColumnVisibilityBehavior ColumnFilters="{Binding ColumnFilters}" />
                             </i:Interaction.Behaviors>
