@@ -31,13 +31,21 @@ namespace Anp.PnpDeviceViewer.Services
 
         public static string GetDefaultSettingsPath()
         {
-            var userConfig = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.PerUserRoamingAndLocal);
-            var settingsDir = Path.GetDirectoryName(userConfig.FilePath);
+            try
+            {
+                var userConfig = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.PerUserRoamingAndLocal);
+                var settingsDir = Path.GetDirectoryName(userConfig.FilePath);
 
-            if (settingsDir != null && !Directory.Exists(settingsDir))
-                Directory.CreateDirectory(settingsDir);
+                if (settingsDir != null && !Directory.Exists(settingsDir))
+                    Directory.CreateDirectory(settingsDir);
 
-            return settingsDir;
+                return settingsDir;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Failed to resolve settings path via ConfigurationManager: {ex}");
+                return null;
+            }
         }
 
         public AppSettings Load()
@@ -52,8 +60,9 @@ namespace Anp.PnpDeviceViewer.Services
                     return (AppSettings)Serializer.Deserialize(fs) ?? new AppSettings();
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Debug.WriteLine($"Error loading settings: {ex}");
                 return new AppSettings();
             }
         }
