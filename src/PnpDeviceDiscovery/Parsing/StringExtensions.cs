@@ -32,7 +32,9 @@ namespace Anp.PnpDeviceDiscovery.Parsing
                 return null;
 
             int start = keyIndex + startKey.Length;
-            if (start + count > source.Length)
+
+            // overflow-safe: if count is bigger than remaining length, it's invalid
+            if (count > source.Length - start)
                 return null;
 
             return source.Substring(start, count);
