@@ -142,6 +142,8 @@ class Program
 Notes:
 - Events fire on a **thread‑pool** thread; UI frameworks should marshal accordingly.
 - `DevicePathFilter` optionally reduces noise by applying a case‑insensitive substring filter.
+- **Lifetime:** The watcher keeps itself alive automatically while a native registration is active.
+  Callers still should `Dispose()` the instance when done to release system resources promptly.
 
 ---
 

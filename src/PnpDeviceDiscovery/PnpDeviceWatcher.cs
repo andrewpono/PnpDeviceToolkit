@@ -19,15 +19,23 @@ namespace Anp.PnpDeviceDiscovery
     /// cref="DeviceRemoved"/> events to receive notifications when devices are added or removed. Set <see
     /// cref="DevicePathFilter"/> to limit notifications to devices whose paths contain a specific substring
     /// (case-insensitive). This class is thread-safe and should be disposed when no longer needed to release system
-    /// resources.</remarks>
-    public class PnpDeviceWatcher : IDisposable
+    /// resources.
+    /// <para>
+    /// <b>Lifetime:</b> The watcher instance is kept alive automatically for as long as a native notification
+    /// registration is active (i.e. between <see cref="StartWatching(Guid)"/> and the corresponding
+    /// <see cref="StopWatching(Guid)"/> or <see cref="Dispose()"/>). Callers do not need to hold an explicit
+    /// reference solely to prevent garbage collection, but should still dispose the instance when done to
+    /// release system resources promptly.
+    /// </para></remarks>
+    public sealed class PnpDeviceWatcher : IDisposable
     {
         // Keep track of all handles for registered notifications.
         private readonly Dictionary<Guid, SafeCmNotificationHandle> registeredGuids 
             = new Dictionary<Guid, SafeCmNotificationHandle>();
 
-        // The callback delegate must be stored as a member variable
-        // to prevent it from being garbage collected.
+        // The callback delegate is stored as a field so the same instance is passed to every
+        // CM_Register_Notification call. Each SafeCmNotificationHandle roots it via SetKeepAlive,
+        // keeping this watcher alive for the duration of each active native registration.
         private readonly CmNotifyCallback deviceNotificationCallback;
 
         // Lock object for ensuring thread safety.
@@ -86,7 +94,6 @@ namespace Anp.PnpDeviceDiscovery
             ThrowIfDisposed();
 
             List<SafeCmNotificationHandle> staleHandles = null;
-            SafeCmNotificationHandle newHandle;
 
             lock (lockObject)
             {
@@ -104,18 +111,21 @@ namespace Anp.PnpDeviceDiscovery
                     return;
                 }
 
-                // Register first; if this fails, we haven't changed existing registrations.
+                // Register first; if this fails, existing registrations remain unchanged.
                 var filter = CM_NOTIFY_FILTER.CreateForDeviceInterface(interfaceClassGuid);
 
                 var cr = CM_Register_Notification(
                     ref filter,
                     IntPtr.Zero,
                     deviceNotificationCallback,
-                    out newHandle);
+                    out SafeCmNotificationHandle newHandle);
 
                 ThrowOnCfgError(cr, nameof(CM_Register_Notification));
 
-                // If switching to "all", now snapshot old handles and clear them.
+                // Keep the callback delegate (and this watcher instance) alive until unregistration.
+                newHandle.SetKeepAlive(deviceNotificationCallback);
+
+                // If switching to "all", snapshot+clear prior specific registrations only after successful registration.
                 if (interfaceClassGuid == Guid.Empty && registeredGuids.Count > 0)
                     staleHandles = SnapshotAndClearHandles();
 
@@ -140,6 +150,8 @@ namespace Anp.PnpDeviceDiscovery
         /// </summary>
         /// <param name="interfaceClassGuid">The GUID of the device interface class to stop watching.
         /// Specify <see cref="Guid.Empty"/> or omit to stop watching for all previously registered classes.</param>
+        /// <exception cref="ObjectDisposedException">Thrown if this instance has been disposed.</exception>
+
         public void StopWatching(Guid interfaceClassGuid = default)
         {
             ThrowIfDisposed();
@@ -350,15 +362,7 @@ namespace Anp.PnpDeviceDiscovery
                 throw new ObjectDisposedException(nameof(PnpDeviceWatcher));
         }
 
-        /// <summary>
-        /// Releases the resources used by the current instance of the class.
-        /// </summary>
-        /// <remarks>This method is called to release both managed and unmanaged resources. Override this
-        /// method in a derived class to release additional resources. Ensure that the base class implementation is
-        /// called to maintain proper disposal behavior.</remarks>
-        /// <param name="disposing">A value indicating whether to release both managed and unmanaged resources 
-        /// (<see langword="true"/>) or only unmanaged resources (<see langword="false"/>).</param>
-        protected virtual void Dispose(bool disposing)
+        private void Dispose(bool disposing)
         {
             // Fast path: already disposed
             if (disposedValue)
