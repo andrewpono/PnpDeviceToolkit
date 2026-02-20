@@ -54,7 +54,7 @@ namespace Anp.UsbDeviceDescriptors.DeviceIo
         {
             if (startIndex < 0 || startIndex >= Capacity)
                 throw new ArgumentOutOfRangeException(nameof(startIndex));
-            if (count < 0 || startIndex + count > Capacity)
+            if (count < 0 || (long)startIndex + count > Capacity)
                 throw new ArgumentOutOfRangeException(nameof(count));
             var managed = new byte[count];
             Marshal.Copy(IntPtr.Add(handle, startIndex), managed, 0, count);
