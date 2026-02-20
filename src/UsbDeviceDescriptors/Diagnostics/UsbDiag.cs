@@ -13,6 +13,7 @@ namespace Anp.UsbDeviceDescriptors.Diagnostics
     {
         /// <summary>
         /// Raised whenever the library reports an error. Always fires; handler runs on the caller's thread.
+        /// Static event - subscribers should be careful to avoid memory leaks by unsubscribing when no longer needed.
         /// </summary>
         public static event EventHandler<UsbError> Error;
 
@@ -52,7 +53,7 @@ namespace Anp.UsbDeviceDescriptors.Diagnostics
             {
                 foreach (var d in handler.GetInvocationList())
                 {
-                    try { ((EventHandler<UsbError>)d)(typeof(UsbDiag), args); }
+                    try { ((EventHandler<UsbError>)d)(null, args); }
                     catch { /* never let subscriber throw back */ }
                 }
             }
