@@ -139,6 +139,26 @@ function Get-ProjectVersion {
     }
 }
 
+# Helper function to read AssemblyName from .csproj (falls back to project file name)
+function Get-AssemblyName {
+    param(
+        [string]$ProjectFile
+    )
+
+    try {
+        [xml]$projXml = Get-Content $ProjectFile
+        foreach ($propGroup in $projXml.Project.PropertyGroup) {
+            if ($propGroup.AssemblyName) {
+                return $propGroup.AssemblyName
+            }
+        }
+    }
+    catch { }
+
+    # Fallback: use project file name without extension
+    return [System.IO.Path]::GetFileNameWithoutExtension($ProjectFile)
+}
+
 # Helper function to get version from built assembly
 function Get-AssemblyVersion {
     param(
@@ -146,16 +166,16 @@ function Get-AssemblyVersion {
     )
     
     try {
-        $projectName = [System.IO.Path]::GetFileNameWithoutExtension($ProjectFile)
+        $assemblyName = Get-AssemblyName -ProjectFile $ProjectFile
         $projectDir = [System.IO.Path]::GetDirectoryName($ProjectFile)
-        
+
         # Look for built assembly in bin/Release folders
         $binPath = Join-Path $projectDir "bin\Release"
         if (Test-Path $binPath) {
             # Find first target framework folder
             $targetDirs = Get-ChildItem -Path $binPath -Directory | Select-Object -First 1
             if ($targetDirs) {
-                $dllPath = Join-Path $targetDirs.FullName "$projectName.dll"
+                $dllPath = Join-Path $targetDirs.FullName "$assemblyName.dll"
                 if (Test-Path $dllPath) {
                     # Get file version info (includes InformationalVersion which has SemVer)
                     $fileInfo = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($dllPath)
@@ -281,6 +301,63 @@ try {
         throw "Build failed with exit code $LASTEXITCODE"
     }
 
+    # Publish projects that have publish profiles
+    Write-Host "`nDiscovering publish profiles..." -ForegroundColor Yellow
+    $publishedProjects = @{}  # ProjectName -> array of PSCustomObjects { ProfileName, RID, PublishDir, ProjectFile }
+
+    foreach ($dir in $projectDirs) {
+        $projectName = $dir.Name
+        $profilesPath = Join-Path $dir.FullName "Properties\PublishProfiles"
+
+        if (-not (Test-Path $profilesPath)) {
+            continue
+        }
+
+        $profiles = Get-ChildItem -Path $profilesPath -Filter "*.pubxml" -File
+        if ($profiles.Count -eq 0) {
+            continue
+        }
+
+        $projectFile = Join-Path $dir.FullName "$projectName.csproj"
+        $assemblyName = Get-AssemblyName -ProjectFile $projectFile
+        $entries = @()
+
+        Write-Host "  $projectName [$assemblyName]: $($profiles.Count) profile(s)" -ForegroundColor Gray
+
+        foreach ($profile in $profiles) {
+            $profileName = [System.IO.Path]::GetFileNameWithoutExtension($profile.Name)
+
+            # Read profile to extract TFM, RID and publish dir
+            [xml]$profileXml = Get-Content $profile.FullName
+            $tfm = $profileXml.Project.PropertyGroup.TargetFramework
+            $rid = $profileXml.Project.PropertyGroup.RuntimeIdentifier
+            $publishDir = $profileXml.Project.PropertyGroup.PublishDir
+
+            Write-Host "    Publishing profile '$profileName' ($tfm / $rid)..." -ForegroundColor DarkGray
+            dotnet publish $projectFile -c Release -f $tfm -p:PublishProfile="$($profile.FullName)"
+
+            if ($LASTEXITCODE -ne 0) {
+                throw "Publish failed for $projectName profile '$profileName' with exit code $LASTEXITCODE"
+            }
+
+            # Resolve publish output path (relative to project dir)
+            $resolvedPublishDir = Join-Path $dir.FullName $publishDir
+
+            $entries += [PSCustomObject]@{
+                ProfileName = $profileName
+                RID         = $rid
+                PublishDir  = $resolvedPublishDir
+                ProjectFile = $projectFile
+            }
+        }
+
+        $publishedProjects[$projectName] = $entries
+    }
+
+    if ($publishedProjects.Count -eq 0) {
+        Write-Host "  No publish profiles found" -ForegroundColor DarkGray
+    }
+
     # Read versions AFTER build (so we can inspect assemblies if needed)
     Write-Host "`nReading project versions..." -ForegroundColor Yellow
     $projectVersions = @{}
@@ -305,6 +382,10 @@ try {
             Write-Host "  Packing $lib (v$version)..." -ForegroundColor Gray
             # Version comes from .csproj evaluation, build artifacts already exist
             dotnet pack $projectFile -c Release -o .\artifacts\nuget --no-build
+
+            if ($LASTEXITCODE -ne 0) {
+                throw "Pack failed for $lib with exit code $LASTEXITCODE"
+            }
         }
     }
 
@@ -371,13 +452,15 @@ try {
         
         # Copy library binaries for each target
         foreach ($lib in $libraries) {
+            $projectFile = ".\src\$lib\$lib.csproj"
+            $assemblyName = Get-AssemblyName -ProjectFile $projectFile
             $targets = $allTargets[$lib]
-            
+
             foreach ($targetInfo in $targets) {
-                $sourcePattern = Join-Path $targetInfo.Path "$lib.*"
+                $sourcePattern = Join-Path $targetInfo.Path "$assemblyName.*"
                 $destPath = "$binariesPath\$($targetInfo.Normalized)"
-                
-                Write-Host "  Copying $lib ($($targetInfo.Original)) -> $($targetInfo.Normalized)" -ForegroundColor Gray
+
+                Write-Host "  Copying $lib [$assemblyName] ($($targetInfo.Original)) -> $($targetInfo.Normalized)" -ForegroundColor Gray
                 Copy-Item $sourcePattern $destPath -ErrorAction SilentlyContinue
             }
         }
@@ -406,7 +489,6 @@ $librariesList
 Contents:
 - .dll files: Compiled assemblies
 - .xml files: XML documentation for IntelliSense
-- .pdb files: Debug symbols
 "@ | Out-File "$binariesPath\README.txt" -Encoding UTF8
 
         Compress-Archive -Path "$binariesPath\*" -DestinationPath ".\artifacts\$SolutionName-v$ReleaseVersion-Binaries.zip" -Force
@@ -436,8 +518,38 @@ Release: $SolutionName v$ReleaseVersion
 Target Framework: $($targetInfo.Normalized)
 "@ | Out-File "$appPath\README.txt" -Encoding UTF8
                 
-                $zipName = "$SolutionName-$app-v$ReleaseVersion-$($targetInfo.Normalized).zip"
+                $zipName = "$app-v$ReleaseVersion-$($targetInfo.Normalized).zip"
                 Compress-Archive -Path "$appPath\*" -DestinationPath ".\artifacts\$zipName" -Force
+            }
+        }
+    }
+
+    # Create published application packages (platform-specific single-file etc.)
+    if ($publishedProjects.Count -gt 0) {
+        Write-Host "`nCreating published application packages..." -ForegroundColor Yellow
+
+        foreach ($entry in $publishedProjects.GetEnumerator()) {
+            $projectName = $entry.Key
+            $appVersion = $projectVersions[$projectName]
+            $assemblyName = Get-AssemblyName -ProjectFile $entry.Value[0].ProjectFile
+
+            foreach ($pub in $entry.Value) {
+                $rid = $pub.RID
+                $publishDir = $pub.PublishDir
+
+                if (-not (Test-Path $publishDir)) {
+                    Write-Warning "  Publish output not found: $publishDir"
+                    continue
+                }
+
+                $pubPath = ".\artifacts\publish\$assemblyName-$rid"
+                New-Item -Path $pubPath -ItemType Directory -Force | Out-Null
+
+                Write-Host "  Packaging $projectName [$assemblyName] v$appVersion ($rid)..." -ForegroundColor Gray
+                Copy-Item "$publishDir\*" $pubPath -Recurse -Exclude @("*.pdb", "*.xml", "*.config")
+
+                $zipName = "$assemblyName-v$ReleaseVersion-$rid.zip"
+                Compress-Archive -Path "$pubPath\*" -DestinationPath ".\artifacts\$zipName" -Force
             }
         }
     }
