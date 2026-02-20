@@ -5,7 +5,7 @@
 
     <MajorVersion>1</MajorVersion>
     <MinorVersion>0</MinorVersion>
-    <PatchVersion>0</PatchVersion>
+    <PatchVersion>1</PatchVersion>
     <!-- i.e. -beta.1 or empty -->
     <PreReleaseSuffix></PreReleaseSuffix>
 
@@ -35,7 +35,14 @@
     <PackageId>Anp.$(AssemblyName)</PackageId>
     <Description>Plug and Play device discovery and monitoring library</Description>
     <PackageTags>windows;pnp;plug-and-play;device-enumeration;device-watcher;device-notifications;device-arrival;device-removal;device-interface;cfgmgr32;devpkey;device-properties;usb;vid-pid;serial-port;com-port;hardware-discovery;hotplug;interop;win32;CDC</PackageTags>
-    <PackageReleaseNotes>Initial release</PackageReleaseNotes>
+    <PackageReleaseNotes>
+      - PnpDeviceWatcher sealed; GC lifetime hazard fixed via SafeHandle keep-alive so the watcher stays alive for the duration of each active native registration.
+      - StopWatching and StartWatching no longer hold the lock during CM_Unregister_Notification (eliminates potential deadlock).
+      - DevicePathFilter path filter broadened from IsNullOrEmpty to IsNullOrWhiteSpace.
+      - PnpDiag.Error static event: sender corrected to null (convention); doc warning added for memory-leak risk.
+      - SafeCmNotificationHandle.ReleaseHandle uses Debug.WriteLine instead of PnpDiag (logger may already be torn down during finalization).
+      - Minor doc corrections: DevNode capitalisation, stale XML doc quotes, broken see-cref.
+    </PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <Authors>Andrew Pono</Authors>

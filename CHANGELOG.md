@@ -65,6 +65,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Typo "trottling" corrected to "throttling" in `DataGridColumnVisibilityBehavior`.
 - Empty `else` block with stale commented-out code removed from `TreeViewSelectedItemBehavior`.
 
+### Changed — PnpDeviceDiscovery
+
+- **`PnpDeviceWatcher`**: Class sealed; no meaningful virtual extension points exist.
+- **`PnpDeviceWatcher`**: GC lifetime hazard fixed — each `SafeCmNotificationHandle` now roots the
+  callback delegate (and the watcher instance) via `SetKeepAlive`. The watcher stays alive automatically
+  for the duration of any active native registration; callers no longer need to hold an explicit reference
+  to prevent silent event-delivery stoppage.
+- **`PnpDeviceWatcher.StopWatching` / `StartWatching`**: Handles are now snapshotted under the lock
+  and disposed outside it, so `CM_Unregister_Notification` (which may block awaiting in-flight
+  callbacks) is never called while holding the lock. Eliminates a latent deadlock risk.
+- **`PnpDeviceEnumerator`**: `devicePathFilter` guard broadened from `IsNullOrEmpty` to
+  `IsNullOrWhiteSpace`.
+- **`PnpDiag.Error`**: Sender corrected from `typeof(PnpDiag)` to `null` (convention for static
+  events); XML doc warning added about static-event memory-leak risk.
+- **`SafeCmNotificationHandle.ReleaseHandle`**: Switched from `PnpDiag.ReportError` to
+  `Debug.WriteLine`; the diagnostics logger may already be torn down by the time the finalizer runs.
+
+### Fixed — PnpDeviceDiscovery
+
+- `DevNode` capitalised consistently across XML doc comments and debug output.
+- Stale trailing `"` after `</exception>` tags removed from three doc comments.
+- Broken `<see cref>` in `PnpDeviceInfo.DisplayName` summary corrected.
+
 ## [1.0.0] - 2026-01-09
 
 Initial release.
