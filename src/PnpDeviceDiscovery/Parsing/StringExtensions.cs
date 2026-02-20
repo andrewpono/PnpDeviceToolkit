@@ -32,8 +32,6 @@ namespace Anp.PnpDeviceDiscovery.Parsing
                 return null;
 
             int start = keyIndex + startKey.Length;
-            if (start < 0 || start > source.Length)
-                return null;
             if (start + count > source.Length)
                 return null;
 
@@ -64,11 +62,9 @@ namespace Anp.PnpDeviceDiscovery.Parsing
                 return null;
 
             int start = startKeyIndex + startKey.Length;
-            if (start < 0 || start > source.Length)
-                return null;
 
             int endIndex = source.IndexOf(endKey, start, comparison);
-            if (endIndex < 0 || endIndex < start)
+            if (endIndex < 0)
                 return null;
 
             return source.Substring(start, endIndex - start);
