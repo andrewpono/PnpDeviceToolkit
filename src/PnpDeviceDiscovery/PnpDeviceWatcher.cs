@@ -89,6 +89,7 @@ namespace Anp.PnpDeviceDiscovery
         /// <param name="interfaceClassGuid">The GUID of the device interface class to monitor. 
         /// Specify <see cref="Guid.Empty"/> or omit to monitor all device interface classes.</param>
         /// <exception cref="Win32Exception">Thrown if the underlying API call fails.</exception>
+        /// <exception cref="ObjectDisposedException">Thrown if this instance has been disposed.</exception>
         public void StartWatching(Guid interfaceClassGuid = default)
         {
             ThrowIfDisposed();
@@ -143,7 +144,6 @@ namespace Anp.PnpDeviceDiscovery
             }
         }
 
-
         /// <summary>
         /// Stops watching for device interface notifications for a specific device interface class
         /// or for all registered classes.
@@ -151,7 +151,6 @@ namespace Anp.PnpDeviceDiscovery
         /// <param name="interfaceClassGuid">The GUID of the device interface class to stop watching.
         /// Specify <see cref="Guid.Empty"/> or omit to stop watching for all previously registered classes.</param>
         /// <exception cref="ObjectDisposedException">Thrown if this instance has been disposed.</exception>
-
         public void StopWatching(Guid interfaceClassGuid = default)
         {
             ThrowIfDisposed();
@@ -186,7 +185,6 @@ namespace Anp.PnpDeviceDiscovery
                 try { h?.Dispose(); }
                 catch (Exception ex) { PnpDiag.ReportError($"Failed to unregister notification: {ex}", ex); }
             }
-
         }
 
         // Snapshots all registered handles into a new list and clears the dictionary.
@@ -270,7 +268,7 @@ namespace Anp.PnpDeviceDiscovery
 
                 // Apply the user-defined string filter if it exists.
                 var currentFilter = devicePathFilter;
-                if (!string.IsNullOrEmpty(currentFilter)
+                if (!string.IsNullOrWhiteSpace(currentFilter)
                     && devicePath.IndexOf(currentFilter, StringComparison.OrdinalIgnoreCase) < 0)
                 {
                     return WinError.ERROR_SUCCESS;
