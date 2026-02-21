@@ -18,8 +18,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`UsbDiag` / `UsbError`**: Added `UsbDiag.Error` static event and `UsbError` event-args type as a
   diagnostics channel for soft errors (unreachable string descriptors, `bLength` mismatches). Each
   subscriber is invoked in isolation so a faulting handler cannot suppress subsequent subscribers.
-- **`UsbDescriptorReader.GetStringDescriptor`**: Now returns the full `StringDescriptor` struct instead
-  of a plain string, giving callers direct access to `HasLengthMismatch` and `DiagnosticNote`.
 - **`DeviceDescriptor.BcdToString`**: All three nibble groups of a BCD version field (`major`, `minor`,
   `sub`) are now independently validated. A non-BCD `major` byte falls back to its two-hex-digit
   representation, consistent with the existing `minor`/`sub` fallback behaviour.
