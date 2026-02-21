@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed — UsbDeviceDescriptors
 
+- **`UsbDiag.Error`**: Sender corrected from `typeof(UsbDiag)` to `null` (convention for static
+  events); XML doc warning added about static-event memory-leak risk.
+- **`SafeUnmanagedBuffer.ToArray`**: Integer overflow in bounds check fixed — `startIndex + count`
+  could silently wrap to a negative value; replaced with `(long)startIndex + count` comparison.
 - README Quick Start example referenced `set.DeviceDescriptor.ProductName`, which does not exist;
   corrected to `set.ProductString`.
 
@@ -61,6 +65,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed — PnpDeviceViewer
 
+- **`UsbDescriptorsViewModel`**: Async continuations in `LoadDescriptorsFromDeviceAsync` now guard
+  against disposal — `_isShuttingDown` is checked inside both the success and error `Invoke` lambdas,
+  closing the race window between `Task.Run` completion and `Dispose()`.
 - **`UsbDescriptorsViewModel`**: `BusAddress` nullable accesses replaced with `.Value` at all three
   call sites, making the required-value contract explicit.
 - Dead variable `presence` in `GetDevicesAsync` removed.
@@ -79,6 +86,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   callbacks) is never called while holding the lock. Eliminates a latent deadlock risk.
 - **`PnpDeviceEnumerator`**: `devicePathFilter` guard broadened from `IsNullOrEmpty` to
   `IsNullOrWhiteSpace`.
+- **`PnpDeviceWatcher`**: Callback path filter broadened from `IsNullOrEmpty` to `IsNullOrWhiteSpace`,
+  matching the enumerator; `StartWatching` XML doc updated with `ObjectDisposedException` tag.
 - **`PnpDiag.Error`**: Sender corrected from `typeof(PnpDiag)` to `null` (convention for static
   events); XML doc warning added about static-event memory-leak risk.
 - **`SafeCmNotificationHandle.ReleaseHandle`**: Switched from `PnpDiag.ReportError` to
@@ -86,6 +95,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed — PnpDeviceDiscovery
 
+- **`StringExtensions.SubstringOrNull`**: Removed unreachable `start < 0` / `start > source.Length`
+  guards (always false after a successful `IndexOf`); overflow-safe bounds check — replaced
+  `start + count > source.Length` with `count > source.Length - start`; second overload simplified
+  `endIndex < 0 || endIndex < start` to `endIndex < 0` (redundant branch post-`IndexOf`).
+- **`DevicePathParser`**: Missing `&amp;` in XML doc VID&amp;PID example corrected.
+- **`DevicePropertyParser`**: Stray `Debugger.Break()` call commented out (not appropriate in a
+  shipping library).
 - `DevNode` capitalised consistently across XML doc comments and debug output.
 - Stale trailing `"` after `</exception>` tags removed from three doc comments.
 - Broken `<see cref>` in `PnpDeviceInfo.DisplayName` summary corrected.
