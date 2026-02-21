@@ -61,6 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed — PnpDeviceViewer
 
+- **`UsbDescriptorsViewModel`**: `BusAddress` nullable accesses replaced with `.Value` at all three
+  call sites, making the required-value contract explicit.
 - Dead variable `presence` in `GetDevicesAsync` removed.
 - Typo "trottling" corrected to "throttling" in `DataGridColumnVisibilityBehavior`.
 - Empty `else` block with stale commented-out code removed from `TreeViewSelectedItemBehavior`.
