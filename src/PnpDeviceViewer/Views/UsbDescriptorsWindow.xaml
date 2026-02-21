@@ -24,7 +24,8 @@
         <!-- Menu Bar -->
         <Menu Background="Transparent" Padding="10,5">
             <MenuItem Header="_File" Margin="0,0,20,0">
-                <MenuItem Header="_Save As..." Command="{Binding SaveAsCommand}"/>
+                <MenuItem Header="_Save As..." Command="{Binding SaveAsCommand}"
+                          ToolTip="Save the full descriptor set for this device to a text file."/>
             </MenuItem>
             <MenuItem Header="_Tools">
                 <MenuItem Header="Get Language IDs" Command="{Binding GetLangIdsCommand}"
