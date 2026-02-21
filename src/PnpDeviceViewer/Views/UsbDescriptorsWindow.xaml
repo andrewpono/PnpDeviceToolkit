@@ -27,9 +27,19 @@
                 <MenuItem Header="_Save As..." Command="{Binding SaveAsCommand}"/>
             </MenuItem>
             <MenuItem Header="_Tools">
-                <MenuItem Header="Get Language IDs" Command="{Binding GetLangIdsCommand}"/>
-                <MenuItem StaysOpenOnClick="True" ToolTip="Get string descriptor by its index." 
+                <MenuItem Header="Get Language IDs" Command="{Binding GetLangIdsCommand}"
+                          ToolTip="Read the list of language IDs supported by this device.&#x0a;May fail if the device is not in an active state."/>
+                <MenuItem StaysOpenOnClick="True"
                           Command="{Binding GetStringCommand}" CommandParameter="{Binding Text, ElementName=tbStringIndex}" >
+                    <MenuItem.ToolTip>
+                        <ToolTip>
+                            <TextBlock>
+                                <Run Text="Fetch a string descriptor by its 1-based index."/>
+                                <LineBreak/>
+                                <Run Text="May fail if the device is not in an active state."/>
+                            </TextBlock>
+                        </ToolTip>
+                    </MenuItem.ToolTip>
                     <MenuItem.Header>
                         <StackPanel Orientation="Horizontal">
                             <AccessText Text="Get String at Index" VerticalAlignment="Center" />
