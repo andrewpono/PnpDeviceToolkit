@@ -37,7 +37,8 @@
         <!-- Menu Bar -->
         <Menu DockPanel.Dock="Top" Background="Transparent" Padding="10,5">
             <MenuItem Header="_File" Margin="0,0,20,0">
-                <MenuItem Header="_Save As..." Command="{Binding SaveAsCommand}"/>
+                <MenuItem Header="_Save As..." Command="{Binding SaveAsCommand}"
+                          ToolTip="Save the device list to a text or CSV file"/>
                 <Separator/>
                 <MenuItem Header="Open Settings Folder" Command="{Binding OpenSettingsFileLocationCommand}" 
                           ToolTip="Open settings directory in Explorer"/>
@@ -71,7 +72,7 @@
                 <MenuItem Header="Enable Device _Tree" IsCheckable="True" IsChecked="{Binding IsDeviceTreeEnabled}" StaysOpenOnClick="True"
                           ToolTip="Enable/show device tree. Device tree is limited, but may be useful"/>
                 <MenuItem Header="Enable _Log" IsCheckable="True" IsChecked="{Binding IsLogEnabled}" StaysOpenOnClick="True"
-                          ToolTip="Enable/show diagnostic messages log."/>
+                          ToolTip="Enable/show diagnostic messages log"/>
                 <MenuItem StaysOpenOnClick="True" ToolTip="Maximum number of event log entries">
                     <MenuItem.Header>
                         <StackPanel Orientation="Horizontal">
