@@ -66,7 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `CommonlyUsed` dictionary (commented out; kept for reference with explanatory note).
 - **Tooltips**: Added missing tooltips to File › Save As in `MainWindow` and to File › Save As,
   Tools › Get Language IDs, and Tools › Get String at Index in `UsbDescriptorsWindow`; trailing
-  periods removed from all tooltip strings for consistency with WPF conventions.
+  periods removed from all tooltip strings across all windows for consistency with WPF conventions.
 
 ### Fixed — PnpDeviceViewer
 
