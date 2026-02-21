@@ -7,7 +7,7 @@ using System.ComponentModel;
 
 namespace Anp.PnpDeviceViewer.ViewModels
 {
-    public class DiClassEditorViewModel : BaseViewModel
+    public class DiClassEditorViewModel : BaseViewModel, IDisposable
     {
         public ObservableCollection<DeviceInterfaceClassItem> DeviceInterfaceClasses { get; }
 
@@ -62,6 +62,15 @@ namespace Anp.PnpDeviceViewer.ViewModels
             {
                 DeviceInterfaceClasses.Remove(SelectedDeviceInterfaceClass);
             }
+        }
+
+        /// <summary>
+        /// Unsubscribes the internal <see cref="INotifyPropertyChanged.PropertyChanged"/> handler.
+        /// Should be called when the owning window is closed.
+        /// </summary>
+        public void Dispose()
+        {
+            PropertyChanged -= _propertyChangedHandler;
         }
     }
 }

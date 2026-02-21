@@ -518,7 +518,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
                 _pnpWatcher.StartWatching(guid);
             }
 
-            StatusText = $"{enabledGuids.Count()} Device Interface Classes registered for notifications.";
+            StatusText = $"{enabledGuids.Count} Device Interface Classes registered for notifications.";
         }
 
         private void ClearDeviceList(object param)
@@ -665,8 +665,10 @@ namespace Anp.PnpDeviceViewer.ViewModels
 
         private void EditDiClasses(object param)
         {
-            var diClassEditorViewModel = new DiClassEditorViewModel(DiClassList);
-            _windowManager.ShowDialog(diClassEditorViewModel);
+            using (var diClassEditorViewModel = new DiClassEditorViewModel(DiClassList))
+            {
+                _windowManager.ShowDialog(diClassEditorViewModel);
+            }
 
             // After the dialog is closed, changes are already reflected in Di classes collection.
             // Re-register the watchers and update status.

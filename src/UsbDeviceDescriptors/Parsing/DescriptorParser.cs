@@ -36,7 +36,7 @@ namespace Anp.UsbDeviceDescriptors.Parsing
             List<byte[]> result = new List<byte[]>();
             for (int i = 0; i < data.Length; i++)
             {
-                if (data[i] < DescriptorConstants.HeaderLength || i + data[i] > data.Length)
+                if (data[i] < DescriptorConstants.HeaderLength || (long)i + data[i] > data.Length)
                     throw new FormatException($"Configuration descriptor data split error at offset {i}: 0x{data[i]:X2}");
 
                 byte[] slice = new byte[data[i]];

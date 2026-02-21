@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   events); XML doc warning added about static-event memory-leak risk.
 - **`SafeUnmanagedBuffer.ToArray`**: Integer overflow in bounds check fixed — `startIndex + count`
   could silently wrap to a negative value; replaced with `(long)startIndex + count` comparison.
+- **`DescriptorParser.SplitDescriptorBlocks`**: Integer overflow in bounds check fixed — `i + data[i]`
+  could overflow when `i` is near `int.MaxValue`; replaced with `(long)i + data[i]` comparison.
 - README Quick Start example referenced `set.DeviceDescriptor.ProductName`, which does not exist;
   corrected to `set.ProductString`.
 
@@ -52,6 +54,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unsubscribed in `Dispose`. `_isShuttingDown` flag is now set before any other cleanup in `Dispose`.
   `_deviceTreeIndex` type narrowed to `IReadOnlyDictionary` to prevent external mutation.
 - **`DiClassEditorViewModel`**: `PropertyChanged` handler stored in a field so it can be unsubscribed.
+  Implements `IDisposable` to unsubscribe on close; `MainViewModel.EditDiClasses` now disposes the VM
+  in a `using` block after the dialog returns.
 - **`DeviceTreeBuilder`**: `out` parameter type narrowed to `IReadOnlyDictionary`.
 - **`UsbDescriptorsViewModel`**: Removed redundant `Task.Run` wrapper; eliminated double enumeration
   of language ID results.
@@ -70,6 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   closing the race window between `Task.Run` completion and `Dispose()`.
 - **`UsbDescriptorsViewModel`**: `BusAddress` nullable accesses replaced with `.Value` at all three
   call sites, making the required-value contract explicit.
+- **`MainViewModel.SetupWatcher`**: `enabledGuids.Count()` (LINQ extension on an already-materialised
+  `List<Guid>`) replaced with `enabledGuids.Count` (property) to avoid redundant enumeration.
 - Dead variable `presence` in `GetDevicesAsync` removed.
 - Typo "trottling" corrected to "throttling" in `DataGridColumnVisibilityBehavior`.
 - Empty `else` block with stale commented-out code removed from `TreeViewSelectedItemBehavior`.
