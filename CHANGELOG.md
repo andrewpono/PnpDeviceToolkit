@@ -82,9 +82,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`PnpDeviceWatcher`**: Class sealed; no meaningful virtual extension points exist.
 - **`PnpDeviceWatcher`**: GC lifetime hazard fixed — each `SafeCmNotificationHandle` now roots the
-  callback delegate (and the watcher instance) via `SetKeepAlive`. The watcher stays alive automatically
-  for the duration of any active native registration; callers no longer need to hold an explicit reference
-  to prevent silent event-delivery stoppage.
+  callback delegate (and the watcher instance) via `SetKeepAlive`. Both the watcher and its delegate
+  stay alive for the duration of any active native registration; callers no longer need to hold an
+  explicit reference to prevent silent event-delivery stoppage or unreachable-delegate crashes.
 - **`PnpDeviceWatcher.StopWatching` / `StartWatching`**: Handles are now snapshotted under the lock
   and disposed outside it, so `CM_Unregister_Notification` (which may block awaiting in-flight
   callbacks) is never called while holding the lock. Eliminates a latent deadlock risk.
