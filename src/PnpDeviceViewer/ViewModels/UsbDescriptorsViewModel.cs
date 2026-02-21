@@ -139,6 +139,9 @@ namespace Anp.PnpDeviceViewer.ViewModels
                 // Safe UI Update: Update the ObservableRangeCollection on the UI thread
                 _dispatcherService.Invoke(() =>
                 {
+                    if (_isShuttingDown)
+                        return;
+
                     _descriptorSet = Set;
 
                     // This raises CollectionChanged, which MUST happen on the UI thread
@@ -153,6 +156,9 @@ namespace Anp.PnpDeviceViewer.ViewModels
                 // Safe UI Update: Error reporting
                 _dispatcherService.Invoke(() =>
                 {
+                    if (_isShuttingDown)
+                        return;
+
                     StatusMessage = $"Failed to load descriptors: {ex.Message}";
                     _descriptorSet = null;
                     RefreshCommands();
