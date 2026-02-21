@@ -18,8 +18,8 @@
     
     <DockPanel Margin="10">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-            <Button Content="Add New" Command="{Binding AddDiClassCommand}" ToolTip="Creates a placeholder in the list, edit it in-place."/>
-            <Button Content="Remove Selected" Command="{Binding RemoveDiClassCommand}" Margin="20,0" ToolTip="Removes selected entry."/>
+            <Button Content="Add New" Command="{Binding AddDiClassCommand}" ToolTip="Creates a placeholder in the list, edit it in-place"/>
+            <Button Content="Remove Selected" Command="{Binding RemoveDiClassCommand}" Margin="20,0" ToolTip="Removes selected entry"/>
             <Button Content="Close" IsDefault="True" IsCancel="True" MinWidth="75" Margin="20,0,0,0"/>
         </StackPanel>
 
