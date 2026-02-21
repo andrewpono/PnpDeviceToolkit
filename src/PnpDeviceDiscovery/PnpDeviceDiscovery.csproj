@@ -37,12 +37,13 @@
     <Description>Plug and Play device discovery and monitoring library</Description>
     <PackageTags>windows;pnp;plug-and-play;device-enumeration;device-watcher;device-notifications;device-arrival;device-removal;device-interface;cfgmgr32;devpkey;device-properties;usb;vid-pid;serial-port;com-port;hardware-discovery;hotplug;interop;win32;CDC</PackageTags>
     <PackageReleaseNotes>
-      - PnpDeviceWatcher sealed; GC lifetime hazard fixed via SafeHandle keep-alive so the watcher stays alive for the duration of each active native registration.
-      - StopWatching and StartWatching no longer hold the lock during CM_Unregister_Notification (eliminates potential deadlock).
-      - DevicePathFilter path filter broadened from IsNullOrEmpty to IsNullOrWhiteSpace.
+      - PnpDeviceWatcher sealed; GC lifetime hazard fixed via SafeHandle keep-alive — both the watcher instance and its callback delegate stay alive for the duration of each active native registration, preventing silent event-delivery stoppage or unreachable-delegate crashes.
+      - StopWatching and StartWatching no longer hold the lock during CM_Unregister_Notification (eliminates latent deadlock risk when in-flight callbacks try to acquire the same lock).
+      - Device path filter in both PnpDeviceEnumerator and PnpDeviceWatcher broadened from IsNullOrEmpty to IsNullOrWhiteSpace.
       - PnpDiag.Error static event: sender corrected to null (convention); doc warning added for memory-leak risk.
       - SafeCmNotificationHandle.ReleaseHandle uses Debug.WriteLine instead of PnpDiag (logger may already be torn down during finalization).
-      - Minor doc corrections: DevNode capitalisation, stale XML doc quotes, broken see-cref.
+      - StringExtensions.SubstringOrNull: removed unreachable guards; overflow-safe bounds check.
+      - Minor doc corrections: DevNode capitalisation, stale XML doc quotes, broken see-cref, DevicePathParser VID&amp;PID example.
     </PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

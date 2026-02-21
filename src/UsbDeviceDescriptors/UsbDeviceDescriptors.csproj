@@ -41,6 +41,10 @@
       - New StringDescriptor.HasLengthMismatch and DiagnosticNote properties expose bLength anomalies to callers.
       - New UsbDiag / UsbError diagnostics channel: soft errors (unreachable strings, bLength mismatches, I/O warnings) are raised as events rather than thrown, so the rest of the descriptor set continues loading.
       - GetStringDescriptor now delegates to a shared ReadStringDescriptorCore, consistent with GetStringOrNull tolerant behaviour.
+      - DeviceDescriptor.BcdToString: all three BCD nibble groups validated independently; non-BCD major byte falls back to hex representation.
+      - UsbDescriptorSet, DeviceConfiguration, DeviceInterface: GetNameValuePairs now uses explicit interface implementation, removing unintended public API surface.
+      - UsbDiag.Error static event: sender corrected to null (convention); doc warning added for memory-leak risk.
+      - SafeUnmanagedBuffer.ToArray and DescriptorParser.SplitDescriptorBlocks: integer overflow in bounds checks fixed (long cast before addition).
     </PackageReleaseNotes>
     <Title>USB device descriptors reader</Title>
     <Description>USB device descriptors reader library</Description>
