@@ -308,8 +308,7 @@ namespace Anp.PnpDeviceDiscovery
             catch (Exception ex)
             {
                 PnpDiag.ReportError($"Create failed for {devicePath}: {ex}", ex);
-                //RaiseError(action, devicePath, null, ex); // optional “error” event to consumers
-                return; // don’t proceed to subscribers
+                return; // don't proceed to subscribers
             }
 
             // Raise the correct event, isolating each subscriber

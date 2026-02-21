@@ -79,8 +79,6 @@ namespace Anp.PnpDeviceDiscovery
                     return default;
                 }
 
-                //requiredSize = int.MaxValue; // for testing oversize handling
-
                 // Sanity cap (bytes).
                 if (requiredSize > CfgMgr32Limits.MaxDevicePropertyValueBytes)
                 {
