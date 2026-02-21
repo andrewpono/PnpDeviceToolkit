@@ -123,7 +123,7 @@ namespace Anp.PnpDeviceViewer.ViewModels
             });
 
             string parentId = deviceInfo.ParentInstanceId;
-            uint busAddress = (uint)deviceInfo.BusAddress;
+            uint busAddress = deviceInfo.BusAddress.Value;
 
             try
             {
@@ -302,8 +302,8 @@ namespace Anp.PnpDeviceViewer.ViewModels
             }
             try
             {
-                var langIds = UsbDescriptorReader.GetSupportedLanguageIds(_deviceInfo.ParentInstanceId, 
-                    (uint)_deviceInfo.BusAddress).ToList();
+                var langIds = UsbDescriptorReader.GetSupportedLanguageIds(_deviceInfo.ParentInstanceId,
+                    _deviceInfo.BusAddress.Value).ToList();
                 var suffix = langIds.Count == 1 ? "" : "s";
                 StatusMessage = $"Found {langIds.Count} language ID{suffix}: " +
                     $"{string.Join(", ", langIds.Select(id => $"0x{id:x4}"))}";
@@ -326,8 +326,8 @@ namespace Anp.PnpDeviceViewer.ViewModels
             {
                 byte idx = byte.Parse((string)param);
                 // DeviceIoControl call returns "device is not functioning" for invalid indexes.
-                var strDescriptor = UsbDescriptorReader.GetStringDescriptor(_deviceInfo.ParentInstanceId, 
-                    (uint)_deviceInfo.BusAddress, idx);
+                var strDescriptor = UsbDescriptorReader.GetStringDescriptor(_deviceInfo.ParentInstanceId,
+                    _deviceInfo.BusAddress.Value, idx);
                 StatusMessage = $"String {idx}: \"{strDescriptor.String}\"";
                 if (strDescriptor.HasLengthMismatch)
                     DiagnosticMessage = $"[Diag] {strDescriptor.DiagnosticNote}";
