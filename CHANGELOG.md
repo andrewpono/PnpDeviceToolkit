@@ -113,6 +113,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stale trailing `"` after `</exception>` tags removed from three doc comments.
 - Broken `<see cref>` in `PnpDeviceInfo.DisplayName` summary corrected.
 
+### Changed — Build
+
+- **Version bump**: `PatchVersion` incremented from `0` to `1` in all three project files
+  (`PnpDeviceDiscovery`, `UsbDeviceDescriptors`, `PnpDeviceViewer`), producing version `1.0.1`.
+- **`build/pack-release-generic.ps1`**: Significant improvements to the pack-and-publish script:
+  - Added `Get-AssemblyName` helper that reads `<AssemblyName>` from the `.csproj`; falls back to the
+    project folder name, so the correct DLL/binary is located even when the two differ.
+  - Added publish-profile discovery: the script now scans each project for
+    `Properties\PublishProfiles\*.pubxml`, runs `dotnet publish` per profile, and collects the output
+    for packaging.
+  - Published outputs are packaged into per-RID zip archives under `artifacts\publish\` (`.pdb`,
+    `.xml`, and `.config` files excluded).
+  - Exit-code check added after `dotnet pack`; script throws on non-zero exit.
+  - App zip renamed: dropped the redundant solution-name prefix (`$app-v…` instead of
+    `$SolutionName-$app-v…`).
+  - `.pdb` mention removed from the binaries `README.txt` template.
+  - Minor whitespace normalisation.
+
 ## [1.0.0] - 2026-01-09
 
 Initial release.
