@@ -400,3 +400,6 @@ FodyWeavers.xsd
 # Claude Code
 .claude/
 CLAUDE.md
+
+# Windows reserved device name — cannot be deleted; suppress phantom git entry
+nul
