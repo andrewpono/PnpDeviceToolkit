@@ -115,8 +115,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed — Build
 
-- **Version bump**: `PatchVersion` incremented from `0` to `1` in all three project files
-  (`PnpDeviceDiscovery`, `UsbDeviceDescriptors`, `PnpDeviceViewer`), producing version `1.0.1`.
+- **`IncludeSourceRevisionInInformationalVersion`**: Set to `false` in all three project files
+  so `InformationalVersion` stays equal to the SemVer string and the SDK-appended `+<commit-hash>`
+  suffix is suppressed.
 - **`build/pack-release-generic.ps1`**: Significant improvements to the pack-and-publish script:
   - Added `Get-AssemblyName` helper that reads `<AssemblyName>` from the `.csproj`; falls back to the
     project folder name, so the correct DLL/binary is located even when the two differ.
